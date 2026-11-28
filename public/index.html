@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4fe0">
+<title>Simulador de Exámenes</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simulador">
+<meta name="description" content="Simulador de exámenes de máxima dificultad creado con IA a partir de tu propio material: PDF, Word, PowerPoint, audio y video.">
+<script>window.SIM_VENDOR="/vendor/"</script>
+<script src="/config.js"></script>
+<script>if('serviceWorker' in navigator && location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: académico, exigente, sereno — como la sala de un examen de concurso.
+   IDEA: la hoja de respuestas óptica: burbujas A–E que se rellenan.
+   PICTURE: una hoja de respuestas grande en el acceso; en el examen, la tarjeta de pregunta y su cuadrícula de burbujas.
+   COLOUR and TYPE: blanco, azul real #1f4fe0 dominante, cian #0aa5d6 de apoyo, amarillo resaltador #ffd23f de acento; Plus Jakarta Sans + Inter.
+   LAYOUT: barra superior fija, contenido hasta 1180px, columnas que se apilan bajo 760px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1226);--soft:light-dark(#f3f6ff,#111a35);--soft2:light-dark(#e7edff,#18244a);
+--ink:light-dark(#0d1b3d,#e8eeff);--mute:light-dark(#53627f,#9fb0d6);--line:light-dark(#dbe3f5,#24315c);
+--blue:light-dark(#1f4fe0,#6d8dff);--blue2:light-dark(#163bb0,#9db2ff);--cyan:light-dark(#0aa5d6,#38c6f0);
+--hi:#ffd23f;--ok:light-dark(#0f9f6e,#34d399);--bad:light-dark(#e0384b,#ff7183);--card:light-dark(#ffffff,#0f1832);
+--shadow:0 1px 2px rgba(13,27,61,.06),0 8px 28px rgba(31,79,224,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}h2{font-size:clamp(22px,2.6vw,28px);font-weight:700}h3{font-size:18px;font-weight:700}
+p{margin:0}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;transition:transform .12s,background .15s;white-space:nowrap}
+.btn:hover{background:var(--blue2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--blue);border-color:var(--line)}.btn.ghost:hover{background:var(--soft)}
+.btn.hl{background:var(--hi);color:#0d1b3d}.btn.hl:hover{background:#ffc400}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+label{font-size:14px;font-weight:600;color:var(--mute);display:block;margin-bottom:6px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 15%,transparent)}
+textarea{min-height:110px;resize:vertical}
+.field{margin-bottom:16px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.muted{color:var(--mute)}.small{font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--soft2);color:var(--blue);font-size:13px;font-weight:600;white-space:nowrap}
+
+/* ---------- acceso ---------- */
+#auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.auth-art{background:linear-gradient(155deg,#1f4fe0 0%,#163bb0 55%,#0a2a8a 100%);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:28px;position:relative;overflow:hidden}
+.auth-art h1{color:#fff;max-width:14ch}.auth-art p{color:#dbe5ff;max-width:46ch;font-size:17px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:19px}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--hi);display:grid;place-items:center;color:#0d1b3d;font-style:normal}
+.sheet{flex:1;min-height:260px;display:flex;align-items:flex-end}
+.sheet svg{width:100%;max-width:560px;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,30,.35))}
+.auth-form{display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,64px)}
+.auth-box{width:100%;max-width:420px}
+.tabs{display:flex;background:var(--soft);border-radius:14px;padding:5px;margin:22px 0 24px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--blue);box-shadow:var(--shadow)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+
+/* ---------- barra ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.top .brand{color:var(--ink);font-size:17px;cursor:pointer}.top .brand i{width:30px;height:30px}
+.top .sp{flex:1}
+.who{font-size:14px;color:var(--mute);text-align:right;line-height:1.2}
+.who b{color:var(--ink);display:block}
+
+/* ---------- panel ---------- */
+.hero{background:linear-gradient(180deg,var(--soft) 0%,var(--bg) 100%);padding:clamp(28px,4vw,52px) 0 12px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(24px,3vw,32px)/1 "Plus Jakarta Sans",Inter,sans-serif;color:var(--blue)}
+.stat span{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding:24px 0 60px}
+.drop{border:2px dashed color-mix(in srgb,var(--blue) 45%,var(--line));border-radius:18px;padding:26px;text-align:center;background:var(--soft);cursor:pointer;transition:background .15s,border-color .15s}
+.drop.over{background:var(--soft2);border-color:var(--blue)}
+.drop svg{width:46px;height:46px;color:var(--blue)}
+.drop b{display:block;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:18px;margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.filelist{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.filelist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--card)}
+.filelist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filelist li button{border:0;background:transparent;color:var(--bad);cursor:pointer;font-size:20px;line-height:1;min-width:32px;min-height:32px}
+.mats{display:grid;gap:12px;margin-top:14px}
+.mat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;transition:border-color .15s,transform .15s}
+.mat:hover{border-color:var(--blue);transform:translateY(-1px)}
+.mat .ic{width:46px;height:46px;border-radius:12px;background:var(--soft2);display:grid;place-items:center;color:var(--blue);font:800 15px "Plus Jakarta Sans",Inter,sans-serif}
+.mat h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.hist li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.hist .n{font:800 20px/1 "Plus Jakarta Sans",Inter,sans-serif;text-align:center;padding:10px 0;border-radius:10px;background:var(--card)}
+.empty{padding:26px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+
+/* ---------- material / configuración ---------- */
+.back{background:0;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:8px 0;min-height:44px}
+.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 16px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.seg button.on{border-color:var(--blue);background:var(--soft2);color:var(--blue)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);font-weight:500;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+.bankbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+
+/* ---------- progreso IA ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.modal{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(13,27,61,.25)}
+.bubbles{display:flex;gap:10px;margin:18px 0}
+.bubbles span{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--blue);animation:fill 1.6s infinite}
+.bubbles span:nth-child(2){animation-delay:.2s}.bubbles span:nth-child(3){animation-delay:.4s}.bubbles span:nth-child(4){animation-delay:.6s}.bubbles span:nth-child(5){animation-delay:.8s}
+@keyframes fill{0%,100%{background:transparent}40%,60%{background:var(--blue)}}
+@media (prefers-reduced-motion:reduce){.bubbles span{animation:none;background:var(--soft2)}}
+.bar{height:10px;border-radius:99px;background:var(--soft2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px;transition:width .4s}
+.log{font-size:14px;color:var(--mute);margin-top:12px;min-height:42px}
+
+/* ---------- examen ---------- */
+.examtop{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.examtop .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.timer{font:800 22px/1 "Plus Jakarta Sans",Inter,sans-serif;font-variant-numeric:tabular-nums;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--blue);white-space:nowrap}
+.timer.low{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.examgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px 0 80px;align-items:start}
+.qcard{padding:clamp(20px,3vw,34px)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.qnum{font:800 15px "Plus Jakarta Sans",Inter,sans-serif;color:var(--blue)}
+.stem{font-size:clamp(17px,1.6vw,19px);line-height:1.6;font-weight:500;white-space:pre-line;margin-bottom:22px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;line-height:1.5;transition:border-color .12s,background .12s}
+.opt:hover{border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}
+.opt .l{width:36px;height:36px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;font:800 15px "Plus Jakarta Sans",Inter,sans-serif;color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:var(--soft)}
+.opt.sel .l{background:var(--blue);color:#fff}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}.opt.bad .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.qnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
+.feedback{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--soft);border-left:4px solid var(--blue);font-size:15px}
+.feedback b{display:block;margin-bottom:4px}
+.quote{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--hi) 28%,transparent);font-size:14px;font-style:italic}
+.side{position:sticky;top:84px}
+.sheetgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.sheetgrid button{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.sheetgrid button.ans{background:var(--blue);border-color:var(--blue);color:#fff}
+.sheetgrid button.cur{outline:3px solid var(--cyan);outline-offset:1px}
+.sheetgrid button.flag::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hi);border:2px solid var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+
+/* ---------- resultados ---------- */
+.res{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;padding:28px 0}
+.ring{position:relative;width:220px;height:220px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font:800 56px/1 "Plus Jakarta Sans",Inter,sans-serif;color:var(--blue);display:block}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kv div{padding:14px;border-radius:14px;background:var(--soft);text-align:center}
+.kv b{display:block;font:800 26px/1.1 "Plus Jakarta Sans",Inter,sans-serif}
+.kv span{font-size:13px;color:var(--mute)}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;margin:10px 0}
+.trow .bar{grid-column:1/-1;height:8px}
+.rev{display:grid;gap:14px;padding-bottom:60px}
+.rev .card{padding:20px}
+.ra{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;margin-top:6px}
+.ra .l{font:800 14px "Plus Jakarta Sans",Inter,sans-serif;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
+.ra.ok{background:color-mix(in srgb,var(--ok) 11%,transparent)}.ra.ok .l{border-color:var(--ok);background:var(--ok);color:#fff}
+.ra.bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}.ra.bad .l{border-color:var(--bad);background:var(--bad);color:#fff}
+
+@media (hover:none){.kbd{display:none}}
+@media(max-width:900px){.examgrid{grid-template-columns:minmax(0,1fr)}.side{position:static}.side .card{padding:14px}.sheetgrid{grid-template-columns:repeat(10,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#auth{grid-template-columns:minmax(0,1fr)}.auth-art{padding-bottom:12px}.sheet{display:none}.auth-art{gap:16px}.auth-art p{font-size:15px}.hero .wrap,.grid2,.cfg{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.who{display:none}}
+@media(max-width:520px){.sheetgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px}.opt{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px}.opt .l{width:32px;height:32px}.examtop .btn.sm span{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= ACCESO ================= -->
+<section id="auth" class="hidden">
+  <div class="auth-art">
+    <div class="brand"><i>A</i>Simulador Académico</div>
+    <h1>Exámenes extremos, hechos con tu propio material.</h1>
+    <p>Sube tus PDF, Word, PowerPoint, audios o videos de clase. La IA redacta preguntas de máxima dificultad con cinco alternativas casi idénticas, basadas solo en lo que subiste. Cada intento cambia el orden de las preguntas y de las respuestas.</p>
+    <div class="sheet" aria-hidden="true">
+      <svg viewBox="0 0 560 330">
+        <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef3ff"/></linearGradient></defs>
+        <rect x="18" y="14" width="524" height="306" rx="18" fill="url(#pg)"/>
+        <rect x="18" y="14" width="524" height="52" rx="18" fill="#e3ebff"/><rect x="18" y="48" width="524" height="18" fill="#e3ebff"/>
+        <text x="44" y="47" font-family="Plus Jakarta Sans,Inter,sans-serif" font-weight="800" font-size="17" fill="#163bb0">HOJA DE RESPUESTAS</text>
+        <rect x="376" y="30" width="140" height="22" rx="11" fill="#ffd23f"/><text x="446" y="46" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="12" fill="#0d1b3d">Nota 18.5 / 20</text>
+        <g id="rows" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="12" font-weight="700"></g>
+      </svg>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="auth-box">
+      <h2 id="authTitle">Bienvenido de nuevo</h2>
+      <p class="muted" id="authSub">Ingresa con tu correo y contraseña.</p>
+      <div class="tabs" role="tablist">
+        <button id="tLogin" class="on" role="tab" aria-selected="true">Ingresar</button>
+        <button id="tReg" role="tab" aria-selected="false">Crear cuenta</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field hidden" id="fName"><label for="aName">Nombre completo</label><input id="aName" type="text" autocomplete="name" placeholder="Ej. María Quispe"></div>
+        <div class="field"><label for="aEmail">Correo electrónico</label><input id="aEmail" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" required></div>
+        <div class="field"><label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres" required></div>
+        <div class="field hidden" id="fPass2"><label for="aPass2">Repite la contraseña</label><input id="aPass2" type="password" autocomplete="new-password"></div>
+        <div class="err" id="authErr" role="alert"></div>
+        <button class="btn" style="width:100%" id="authBtn" type="submit">Ingresar</button>
+      </form>
+      <p class="note" id="authNote"></p>
+      <button class="btn ghost hidden inst" style="width:100%;margin-top:14px" id="installBtn2">Instalar la app en este dispositivo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="top" id="topbar"><div class="wrap">
+    <div class="brand" id="goHome"><i>A</i>Simulador Académico</div>
+    <div class="sp"></div>
+    <div class="who"><b id="whoName"></b><span id="whoMail"></span></div>
+    <button class="btn ghost sm hidden inst" id="installBtn">Instalar app</button>
+    <button class="btn ghost sm" id="logout">Salir</button>
+  </div></header>
+
+  <!-- PANEL -->
+  <main id="vHome">
+    <section class="hero"><div class="wrap">
+      <div>
+        <p class="pill" id="aiPill">IA lista</p>
+        <h1 style="margin-top:12px" id="hello">Tu sala de examen</h1>
+        <p class="muted" style="margin-top:10px;max-width:56ch">Crea un material con tus archivos, genera un banco de preguntas de nivel extremo y simula el examen las veces que quieras.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sAtt">0</b><span>Intentos</span></div>
+        <div class="stat"><b id="sAvg">–</b><span>Promedio /20</span></div>
+        <div class="stat"><b id="sBest">–</b><span>Mejor nota</span></div>
+      </div>
+    </div></section>
+    <div class="wrap grid2">
+      <div>
+        <div class="card">
+          <h2>Nuevo material de estudio</h2>
+          <p class="muted small" style="margin:6px 0 16px">Las preguntas se basan exclusivamente en lo que cargues aquí.</p>
+          <div class="field"><label for="mTitle">Nombre del material</label><input id="mTitle" type="text" placeholder="Ej. Derecho Civil — Acto jurídico"></div>
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Seleccionar archivos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <b>Arrastra tus archivos o toca para elegir</b>
+            <span class="muted small" id="dropHint">Varios archivos a la vez</span>
+            <div class="chips" id="fmtChips"></div>
+            <input id="fileIn" type="file" multiple hidden>
+          </div>
+          <ul class="filelist" id="fileList"></ul>
+          <details style="margin-top:14px"><summary class="small" style="cursor:pointer;color:var(--blue);font-weight:600">Pegar texto o transcripción</summary>
+            <textarea id="mText" style="margin-top:10px" placeholder="Pega aquí apuntes, la transcripción de una clase o de un video…"></textarea>
+          </details>
+          <p class="muted small hidden" id="privNote" style="margin-top:12px">La IA gratuita puede usar el contenido enviado para mejorar sus servicios: evita subir datos personales o confidenciales.</p>
+          <div class="err" id="mErr"></div>
+          <button class="btn" id="mCreate" style="margin-top:6px">Procesar material</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Mis materiales</h2>
+          <div class="mats" id="mats"></div>
+        </div>
+        <div class="card" style="margin-top:24px">
+          <h2>Historial reciente</h2>
+          <ul class="hist" id="hist"></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MATERIAL -->
+  <main id="vMat" class="hidden"><div class="wrap" style="padding-top:18px;padding-bottom:60px">
+    <button class="back" id="matBack">← Volver al panel</button>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin:8px 0 20px">
+      <div><h1 id="matTitle"></h1><p class="muted" id="matMeta" style="margin-top:8px"></p></div>
+      <button class="btn danger sm" id="matDel">Eliminar material</button>
+    </div>
+    <div class="grid2" style="padding-top:0">
+      <div class="card">
+        <h2>Configurar simulacro</h2>
+        <div class="cfg" style="margin-top:18px">
+          <div><label>Número de preguntas</label><div class="seg" id="cN"></div></div>
+          <div><label>Modo</label><div class="seg" id="cMode"></div></div>
+          <div><label>Tiempo por pregunta</label><div class="seg" id="cTime"></div></div>
+          <div><label>Origen de las preguntas</label><div class="seg" id="cSrc"></div></div>
+        </div>
+        <div class="field" style="margin-top:18px"><label for="cFocus">Enfoque opcional para preguntas nuevas</label><input id="cFocus" type="text" placeholder="Ej. plazos y excepciones del capítulo 3"></div>
+        <label class="check"><input type="checkbox" id="cPen"> Descontar ¼ de punto por cada respuesta incorrecta (como en exámenes de admisión)</label>
+        <div class="err" id="cErr"></div>
+        <button class="btn hl" id="start" style="margin-top:8px;min-width:220px">Comenzar simulacro</button>
+      </div>
+      <div class="card">
+        <h2>Banco de preguntas</h2>
+        <p class="muted small" style="margin-top:6px" id="bankInfo"></p>
+        <div class="bankbar"><button class="btn ghost sm" id="genMore">+ Generar 20 preguntas nuevas</button></div>
+        <h3 style="margin-top:22px">Temas cubiertos</h3>
+        <div id="bankTemas" style="margin-top:6px"></div>
+        <h3 style="margin-top:22px">Intentos con este material</h3>
+        <ul class="hist" id="matHist"></ul>
+      </div>
+    </div>
+  </div></main>
+
+  <!-- EXAMEN -->
+  <div id="vExam" class="hidden">
+    <div class="examtop"><div class="wrap">
+      <div style="flex:1"><b id="exTitle" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><span class="muted small" id="exSub"></span></div>
+      <div class="timer" id="timer">--:--</div>
+      <button class="btn sm" id="finish"><span>Entregar</span> ✓</button>
+    </div></div>
+    <div class="wrap examgrid">
+      <div class="card qcard">
+        <div class="qhead"><span class="qnum" id="qNum"></span><span class="pill" id="qTema"></span><span class="sp" style="flex:1"></span>
+          <button class="btn ghost sm" id="flag">Marcar para revisar</button></div>
+        <div class="stem" id="qStem"></div>
+        <div class="opts" id="qOpts"></div>
+        <div id="qFb"></div>
+        <div class="qnav"><button class="btn ghost" id="prev">← Anterior</button><button class="btn" id="next">Siguiente →</button></div>
+        <p class="muted small kbd" style="margin-top:14px">Atajos: teclas A–E o 1–5 para responder · ← → para moverte · M para marcar.</p>
+      </div>
+      <aside class="side"><div class="card">
+        <h3>Hoja de respuestas</h3>
+        <div class="bar" style="margin-top:12px"><i id="exBar" style="width:0"></i></div>
+        <div class="sheetgrid" id="grid"></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Respondida</span><span><i style="border:1.5px solid var(--line)"></i>Pendiente</span><span><i style="background:var(--hi);border-radius:50%"></i>Marcada</span></div>
+      </div></aside>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <main id="vRes" class="hidden"><div class="wrap">
+    <div class="res">
+      <div class="card" style="text-align:center">
+        <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft2)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s"/></svg>
+          <div><span><b id="rNota">0</b><span class="muted">nota sobre 20</span></span></div></div>
+        <p style="margin-top:12px;font-weight:700" id="rVerdict"></p>
+        <div style="display:grid;gap:10px;margin-top:18px"><button class="btn hl" id="retry">Repetir con nuevo orden</button><button class="btn ghost" id="resBack">Volver al material</button></div>
+      </div>
+      <div>
+        <h1 id="rTitle">Resultado</h1>
+        <p class="muted" id="rMeta" style="margin:8px 0 18px"></p>
+        <div class="kv"><div><b id="rOk" style="color:var(--ok)">0</b><span>Correctas</span></div><div><b id="rBad" style="color:var(--bad)">0</b><span>Incorrectas</span></div><div><b id="rBlank">0</b><span>En blanco</span></div><div><b id="rPct">0%</b><span>Acierto</span></div></div>
+        <div class="card" style="margin-top:18px"><h3>Rendimiento por tema</h3><div id="rTemas"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2>Revisión detallada</h2><div class="seg" id="rFilter"></div>
+    </div>
+    <div class="rev" id="rev"></div>
+  </div></main>
+</div>
+
+<!-- diálogo -->
+<div class="overlay hidden" id="dlg"><div class="modal" role="dialog" aria-modal="true">
+  <h2 id="dlgT"></h2><p class="muted" id="dlgP" style="margin-top:8px;white-space:pre-line"></p><a class="btn hl hidden" id="dlgLink" style="margin-top:16px;width:100%" target="_blank" rel="noopener">Descargar APK para Android</a>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap"><button class="btn ghost" id="dlgNo">Cancelar</button><button class="btn" id="dlgYes">Aceptar</button></div>
+</div></div>
+<!-- progreso -->
+<div class="overlay hidden" id="busy"><div class="modal">
+  <h2 id="busyT">Generando preguntas</h2>
+  <div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="bar"><i id="busyBar" style="width:5%"></i></div>
+  <p class="log" id="busyLog"></p>
+</div></div>
+
+<script>/* Motor compartido del Simulador: prompts, validación, verificación contra el material,
+   aleatorización y calificación. Lo usan el navegador (web/app) y el servidor (Node). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Engine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const BATCH = 10;                          // preguntas por llamada (por defecto)
+  const DEFAULT_PROFILE = { batch: 10, sliceChars: 45000, fullLimit: 90000, conc: 2 };
+  const LETTERS = 'ABCDE';
+
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /* Devuelve la sección del material para la llamada k (de "of"). Si el material cabe completo, va completo. */
+  function sliceFor(text, k, of, profile) {
+    const p = Object.assign({}, DEFAULT_PROFILE, profile || {});
+    if (text.length <= p.fullLimit) return { text, part: (k % Math.max(1, of)) + 1, of: Math.max(1, of), full: true };
+    const n = Math.ceil(text.length / p.sliceChars);
+    const idx = (k + Math.floor(Math.random() * n)) % n;
+    const start = Math.max(0, idx * p.sliceChars - 1200);
+    let chunk = text.slice(start, start + p.sliceChars + 1200);
+    // empezar y terminar en un salto de línea para no cortar ideas
+    const a = chunk.indexOf('\n'); if (start > 0 && a > 0 && a < 600) chunk = chunk.slice(a + 1);
+    const b = chunk.lastIndexOf('\n'); if (b > chunk.length - 600) chunk = chunk.slice(0, b);
+    return { text: chunk, part: idx + 1, of: n, full: false };
+  }
+
+  const TIPOS = [
+    'caso práctico de aplicación con hechos concretos', 'excepción o supuesto especial', 'requisitos concurrentes',
+    'distinción entre conceptos afines', 'enunciado negativo (señale la alternativa INCORRECTA)',
+    'consecuencia o efecto', 'secuencia, etapas o plazos', 'integración de dos o más partes del material',
+    'interpretación precisa de una definición', 'identificación del error en una afirmación'
+  ];
+
+  function buildPrompt({ title, n, slice, avoid, focus }) {
+    const avoidList = (avoid || []).slice(-50).map((s, i) => `${i + 1}. ${String(s).slice(0, 160)}`).join('\n');
+    const tipos = TIPOS.slice().sort(() => Math.random() - 0.5).join('; ');
+    const where = slice.full
+      ? `Recorre el material completo. Esta es la tanda ${slice.part} de ${slice.of}: ${slice.of > 1 ? `prioriza la ${slice.part === 1 ? 'primera mitad' : slice.part === slice.of ? 'segunda mitad' : 'parte central'} del texto y ` : ''}cubre temas distintos entre sí.`
+      : `Este es el fragmento ${slice.part} de ${slice.of} del material: formula todas las preguntas sobre este fragmento.`;
+    return `Eres catedrático universitario y diseñador profesional de exámenes de máxima exigencia (nivel concurso público, magistratura, residentado, certificación profesional). Redacta EXACTAMENTE ${n} preguntas de opción múltiple, en español, basadas EXCLUSIVAMENTE en el MATERIAL de abajo${title ? ` (título: "${title}")` : ''}.
+
+1. FUENTE ÚNICA
+- Todo lo que preguntes y la alternativa correcta deben poder verificarse en el MATERIAL. Prohibido usar conocimiento externo, normas, autores, fechas o datos que no estén escritos en él.
+- ${where}
+${focus ? `- Enfoque pedido por el estudiante: ${focus}\n` : ''}
+2. DIFICULTAD EXTREMA
+- Nada de memoria literal simple: exige análisis, aplicación a casos hipotéticos construidos con hechos y reglas del material, integración de varias partes, excepciones, requisitos concurrentes, plazos, sujetos, consecuencias y matices.
+- Varía el tipo de pregunta entre: ${tipos}.
+- Enunciados precisos y autosuficientes; si planteas un caso, incluye todos los hechos necesarios para resolverlo con el material.
+
+3. CINCO ALTERNATIVAS CASI IDÉNTICAS
+- Exactamente UNA correcta e indiscutible según el material.
+- Los 4 distractores comparten con la correcta la misma longitud aproximada, la misma estructura gramatical y el mismo vocabulario técnico; cada uno difiere en UN matiz mínimo pero decisivo: un plazo o número, un sujeto, un requisito omitido o añadido, un cuantificador ("siempre", "salvo", "solo", "también"), el orden de etapas, la consecuencia, o una palabra que invierte el sentido.
+- Construye los distractores con conceptos reales del propio material mal combinados o mal aplicados.
+- La correcta NO debe ser la más larga ni la más detallada.
+- Prohibido: "todas las anteriores", "ninguna de las anteriores", "A y B son correctas", opciones absurdas, pistas gramaticales, repetir el enunciado en la correcta, poner letras al inicio de las alternativas.
+  Ejemplo del estilo de distractores (solo forma, no contenido):
+  · "Es anulable, y puede confirmarse de forma expresa o tácita"
+  · "Es anulable, y solo puede confirmarse de forma expresa"
+  · "Es nulo, y puede confirmarse de forma expresa o tácita"
+  · "Es anulable, y no admite confirmación alguna"
+  · "Es nulo, y solo puede confirmarse de forma tácita"
+
+4. EXPLICACIÓN Y CITA
+- "explicacion": por qué la correcta lo es y por qué falla cada distractor, máximo 110 palabras. NUNCA menciones letras ni posiciones ("la A", "la opción C", "la primera"): las alternativas se barajan. Refiérete a su contenido, por ejemplo: la que dice "solo de forma expresa" falla porque…
+- "cita": copia LITERAL, palabra por palabra, de 10 a 40 palabras del MATERIAL que sustentan la respuesta correcta. Debe aparecer tal cual en el material.
+- "tema": subtema en 2 a 5 palabras.
+
+5. CONTROL FINAL (hazlo antes de responder)
+- Comprueba que cada correcta se deduce de la cita, que ningún distractor también sea defendible y que no hay pistas de longitud.
+${avoidList ? `\nNO repitas ni reformules estas preguntas que el estudiante ya tiene:\n${avoidList}\n` : ''}
+FORMATO: responde SOLO con JSON válido, sin texto adicional ni bloques de código:
+{"preguntas":[{"enunciado":"...","alternativas":["...","...","...","...","..."],"correcta":0,"explicacion":"...","cita":"...","tema":"...","tipo":"..."}]}
+"correcta" es el índice (0 a 4) de la alternativa correcta dentro de "alternativas".
+
+MATERIAL:
+<<<
+${slice.text}
+>>>`;
+  }
+
+  function extractJson(text) {
+    let t = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b < a) {
+      const c = t.indexOf('['), d = t.lastIndexOf(']');
+      if (c >= 0 && d > c) return JSON.parse(t.slice(c, d + 1));
+      throw new Error('La IA no devolvió JSON.');
+    }
+    t = t.slice(a, b + 1);
+    try { return JSON.parse(t); } catch (e) { return JSON.parse(t.replace(/,\s*([}\]])/g, '$1')); }
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  /* ¿La cita está realmente en el material? (coincidencia exacta normalizada o ≥ 80 % de sus palabras en orden cercano) */
+  function grounded(cita, materialNorm, materialWords) {
+    const c = norm(cita);
+    if (c.length < 15) return false;
+    if (materialNorm.includes(c)) return true;
+    const words = c.split(' ').filter(w => w.length > 3);
+    if (words.length < 3) return false;
+    let hit = 0; for (const w of words) if (materialWords.has(w)) hit++;
+    if (hit / words.length < 0.85) return false;
+    // al menos un tramo de 5 palabras seguidas debe aparecer literalmente
+    const all = c.split(' ');
+    for (let i = 0; i + 5 <= all.length; i++) if (materialNorm.includes(all.slice(i, i + 5).join(' '))) return true;
+    return false;
+  }
+
+  /* Reemplaza menciones a letras ("la alternativa B") por el contenido de esa alternativa. */
+  function fixLetterRefs(expl, opts) {
+    const snip = k => '«' + (opts[k].length > 60 ? opts[k].slice(0, 57).trim() + '…' : opts[k]) + '»';
+    return String(expl || '')
+      .replace(/\b(?:la\s+)?(?:alternativa|opci[oó]n|respuesta|letra|inciso|literal)\s*\(?([A-Ea-e])\)?(?![\wáéíóú])/gi, (m, l) => (/^[A-ZÁÉÍÓÚ]/.test(m) ? 'La' : 'la') + ' alternativa ' + snip(LETTERS.indexOf(l.toUpperCase())))
+      .replace(/\b([Ll]a)\s+([A-E])(?=[\s,.;:)])/g, (m, la, l) => la + ' alternativa ' + snip(LETTERS.indexOf(l)))
+      .replace(/(^|[\s(])\(?([A-E])\)\s/g, (m, pre, l) => pre + snip(LETTERS.indexOf(l)) + ' ');
+  }
+
+  /* Valida y limpia las preguntas devueltas por la IA. Con "material", descarta las que no se apoyan en él. */
+  function validate(raw, existingStems, material, stats) {
+    const st = stats || {};
+    st.raw = st.raw || 0; st.ok = st.ok || 0; st.ungrounded = st.ungrounded || 0; st.malformed = st.malformed || 0; st.lengthCue = st.lengthCue || 0;
+    const seen = new Set((existingStems || []).map(norm));
+    const list = Array.isArray(raw) ? raw : (raw && (raw.preguntas || raw.questions)) || [];
+    const mNorm = material ? norm(material) : null;
+    const mWords = material ? new Set(mNorm.split(' ')) : null;
+    const out = [];
+    for (const q of list) {
+      st.raw++;
+      if (!q || typeof q !== 'object') { st.malformed++; continue; }
+      const stem = String(q.enunciado || q.pregunta || '').trim();
+      const opts = (q.alternativas || q.opciones || []).map(o => String(o || '').replace(/^\s*\(?[A-Ea-e][\)\.\-:]\s+/, '').trim());
+      let c = Number(q.correcta);
+      if (typeof q.correcta === 'string' && /^[A-Ea-e]$/.test(q.correcta.trim())) c = LETTERS.indexOf(q.correcta.trim().toUpperCase());
+      if (!stem || stem.length < 25 || opts.length !== 5 || !(c >= 0 && c <= 4) || opts.some(o => !o)) { st.malformed++; continue; }
+      if (new Set(opts.map(norm)).size !== 5) { st.malformed++; continue; }
+      if (opts.some(o => /^(todas|ninguna)\s+(las|de las)\s+anteriores|^[a-e]\s+y\s+[a-e]\b/i.test(o))) { st.malformed++; continue; }
+      // pista de longitud: la correcta mucho más larga que todas las demás
+      const lens = opts.map(o => o.length), others = lens.filter((_, i) => i !== c);
+      if (lens[c] > Math.max(...others) * 1.45 && lens[c] - Math.max(...others) > 25) { st.lengthCue++; continue; }
+      const cita = String(q.cita || '').trim().replace(/^["“«]|["”»]$/g, '');
+      if (mNorm && !grounded(cita, mNorm, mWords)) { st.ungrounded++; continue; }
+      const key = norm(stem);
+      if (seen.has(key)) { st.malformed++; continue; }
+      seen.add(key);
+      st.ok++;
+      out.push({
+        id: uid(), enunciado: stem, alternativas: opts, correcta: c,
+        explicacion: fixLetterRefs(String(q.explicacion || '').trim(), opts),
+        cita, tema: String(q.tema || 'General').trim().slice(0, 60) || 'General',
+        tipo: String(q.tipo || '').trim().slice(0, 60)
+      });
+    }
+    return out;
+  }
+
+  function rnd(n) {
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+    return Math.floor(Math.random() * n);
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /* Orquesta la generación por tandas y completa lo que falte.
+     batch(k, of, count, avoidStems) → Promise<preguntas validadas> */
+  async function orchestrate(n, existingStems, batch, onStep, profile) {
+    const p = Object.assign({}, DEFAULT_PROFILE, profile || {});
+    const size = Math.max(1, p.batch);
+    let got = [], done = 0, fatal = null, lastErr = null;
+    const calls = Math.ceil(n / size);
+    const avoid = () => (existingStems || []).concat(got.map(q => q.enunciado));
+    const total = calls + 2;
+    const run = async (k, of, count) => {
+      try {
+        const qs = await batch(k, of, count, avoid());
+        const seen = new Set(avoid().map(norm));
+        got = got.concat(qs.filter(q => { const kk = norm(q.enunciado); if (seen.has(kk)) return false; seen.add(kk); return true; }));
+      } catch (e) { lastErr = e; if (e && e.fatal) fatal = e; }
+      done++; onStep && onStep(6 + Math.min(1, done / total) * 88, `Redactando y verificando contra el material… ${Math.min(got.length, n)} de ${n} preguntas listas`);
+    };
+    onStep && onStep(6, `Redactando ${n} preguntas con alternativas de mínima diferencia…`);
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.max(1, p.conc) }, async () => {
+      while (i < calls && !fatal) { const k = i++; await run(k, calls, Math.min(size, n - k * size)); }
+    }));
+    for (let r = 0; r < 3 && got.length < n && !fatal; r++) {
+      onStep && onStep(90, `Completando las ${n - got.length} preguntas que faltan…`);
+      await run(calls + r, calls + 3, Math.min(size, n - got.length));
+    }
+    if (!got.length) throw (fatal || lastErr || new Error('Ninguna pregunta superó la verificación contra tu material (cada respuesta debe apoyarse en una cita literal). Intenta de nuevo; si persiste, revisa que el material tenga texto legible.'));
+    return got.slice(0, n);
+  }
+
+  /* Arma un intento: elige preguntas (prioriza las menos vistas), baraja el orden
+     y reparte la posición de la correcta de forma equilibrada A–E. */
+  function buildAttempt(bank, n, seenCount) {
+    const sc = seenCount || {};
+    const pool = shuffle(bank).sort((a, b) => (sc[a.id] || 0) - (sc[b.id] || 0));
+    const chosen = shuffle(pool.slice(0, Math.min(n, pool.length)));
+    let positions = [];
+    while (positions.length < chosen.length) positions = positions.concat(shuffle([0, 1, 2, 3, 4]));
+    positions = shuffle(positions.slice(0, chosen.length));
+    return chosen.map((q, i) => {
+      const target = positions[i];
+      const wrong = shuffle(q.alternativas.filter((_, k) => k !== q.correcta));
+      const opts = []; let w = 0;
+      for (let k = 0; k < 5; k++) opts.push(k === target ? q.alternativas[q.correcta] : wrong[w++]);
+      return { qid: q.id, enunciado: q.enunciado, alternativas: opts, correcta: target,
+        explicacion: q.explicacion, cita: q.cita, tema: q.tema, tipo: q.tipo };
+    });
+  }
+
+  /* Nota vigesimal (0–20), porcentaje y desglose por tema. */
+  function grade(items, answers, penalty) {
+    let ok = 0, blank = 0; const temas = {};
+    items.forEach((q, i) => {
+      const a = answers[i], t = q.tema || 'General';
+      temas[t] = temas[t] || { ok: 0, total: 0 }; temas[t].total++;
+      if (a == null) blank++; else if (a === q.correcta) { ok++; temas[t].ok++; }
+    });
+    const total = items.length, bad = total - ok - blank;
+    const pts = penalty ? Math.max(0, ok - bad * 0.25) : ok;
+    return { ok, bad, blank, total, pct: total ? Math.round(ok * 1000 / total) / 10 : 0,
+      nota: total ? Math.round(pts * 200 / total) / 10 : 0, temas };
+  }
+
+  return { BATCH, DEFAULT_PROFILE, sliceFor, buildPrompt, extractJson, validate, grounded, fixLetterRefs, orchestrate, shuffle, buildAttempt, grade, norm, uid };
+});
+</script>
+<script>/* Lectura de archivos en el navegador (PDF, Word, PowerPoint, texto, imágenes, audio y video).
+   Así ningún archivo pesado viaja al servidor: solo el texto extraído. */
+window.Extract = (() => {
+  // Si window.SIM_VENDOR está definido (web y app), las librerías se cargan desde la propia carpeta vendor/;
+  // si no (versión claude.ai), desde cdnjs.
+  const V = window.SIM_VENDOR, CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  const LIBS = V ? {
+    pdf: [V + 'pdf.min.js', V + 'pdf.worker.min.js'], mammoth: [V + 'mammoth.browser.min.js'], zip: [V + 'jszip.min.js']
+  } : {
+    pdf: [CDN + 'pdf.js/3.11.174/pdf.min.js', CDN + 'pdf.js/3.11.174/pdf.worker.min.js'],
+    mammoth: [CDN + 'mammoth/1.6.0/mammoth.browser.min.js'],
+    zip: [CDN + 'jszip/3.10.1/jszip.min.js']
+  };
+  const loaded = {};
+  function loadScript(src) {
+    return loaded[src] || (loaded[src] = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src; s.onload = res;
+      s.onerror = () => { delete loaded[src]; rej(new Error('No se pudo cargar un componente de lectura (revisa tu conexión).')); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function need(lib) { for (const s of LIBS[lib]) await loadScript(s); }
+
+  const ext = f => (f.name.split('.').pop() || '').toLowerCase();
+  const TEXT_EXT = ['txt', 'md', 'csv', 'srt', 'vtt', 'html', 'htm', 'json', 'rtf', 'tex'];
+  const IMG_EXT = ['png', 'jpg', 'jpeg', 'webp'];
+  const MEDIA_EXT = ['mp3', 'wav', 'm4a', 'ogg', 'oga', 'aac', 'flac', 'opus', 'mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi', 'mpeg', '3gp'];
+  const isMedia = f => MEDIA_EXT.includes(ext(f)) || /^(audio|video)\//.test(f.type || '');
+
+  const clean = t => String(t || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const stripSubs = t => t.replace(/^WEBVTT.*$/m, '').replace(/^\d+\s*$/gm, '').replace(/^\d\d:\d\d[:\d.,]*\s*-->\s*.*$/gm, '').replace(/<[^>]+>/g, '');
+
+  async function pageImages(pdf, max) {
+    const blobs = [];
+    for (let p = 1; p <= Math.min(pdf.numPages, max); p++) {
+      const page = await pdf.getPage(p); const vp = page.getViewport({ scale: 1.5 });
+      const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      blobs.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.8)));
+    }
+    return blobs;
+  }
+  async function readPdf(f, o) {
+    await need('pdf');
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+    let text = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      if (p % 10 === 1) o.onStep(`${f.name}: página ${p} de ${pdf.numPages}…`);
+      const c = await (await pdf.getPage(p)).getTextContent();
+      let line = '', lastY = null;
+      for (const it of c.items) {
+        const y = it.transform ? it.transform[5] : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 4 && line) { text += line.trimEnd() + '\n'; line = ''; }
+        line += it.str;
+        if (it.hasEOL) { text += line.trimEnd() + '\n'; line = ''; lastY = null; } else lastY = y;
+      }
+      text += line.trimEnd() + '\n\n';
+    }
+    if (text.replace(/\s/g, '').length < 40 * pdf.numPages) {
+      if (!o.ocr) throw new Error(`${f.name}: es un PDF escaneado y no se puede leer con IA en esta vista.`);
+      const max = 60; o.onStep(`${f.name}: PDF escaneado, preparando páginas para lectura con IA…`);
+      text = await o.ocr(await pageImages(pdf, max), f.name, o.onStep);
+      if (pdf.numPages > max) text += `\n[Se leyeron con IA las primeras ${max} páginas escaneadas de ${pdf.numPages}.]`;
+    }
+    return text;
+  }
+  async function readDocx(f) { await need('mammoth'); return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value; }
+  async function readPptx(f) {
+    await need('zip');
+    const z = await JSZip.loadAsync(await f.arrayBuffer());
+    const num = p => +(p.match(/(\d+)\.xml$/) || [0, 0])[1];
+    const slides = Object.keys(z.files).filter(p => /^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a, b) => num(a) - num(b));
+    let out = '';
+    for (const s of slides) {
+      const xml = await z.file(s).async('string');
+      const t = [...xml.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map(m => [...m[1].matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map(x => x[1]).join('')).filter(Boolean).join('\n');
+      const np = `ppt/notesSlides/notesSlide${num(s)}.xml`;
+      const notes = z.file(np) ? [...(await z.file(np).async('string')).matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map(x => x[1]).join(' ') : '';
+      out += `\n\n[Diapositiva ${num(s)}]\n${t}${notes ? '\nNotas: ' + notes : ''}`;
+    }
+    return out.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  }
+
+  /* Audio/video: se decodifica en el navegador a 16 kHz mono y se envía en tramos WAV de ~75 s. */
+  function wav(samples, rate) {
+    const b = new ArrayBuffer(44 + samples.length * 2), v = new DataView(b);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) { const s = Math.max(-1, Math.min(1, samples[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    return new Blob([b], { type: 'audio/wav' });
+  }
+  async function readMedia(f, o) {
+    if (!o.transcribe) throw new Error(`${f.name}: esta versión no transcribe audio ni video. Sube su transcripción (.txt, .srt, .vtt) o pégala.`);
+    if (f.size > 400 * 1024 * 1024) throw new Error(`${f.name}: supera 400 MB. Recórtalo o extrae solo el audio (MP3).`);
+    o.onStep(`${f.name}: extrayendo el audio…`);
+    const RATE = 16000;
+    let buf;
+    try {
+      const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      buf = await new Ctx(1, RATE, RATE).decodeAudioData(await f.arrayBuffer());
+    } catch (e) { throw new Error(`${f.name}: el navegador no pudo leer su audio. Conviértelo a MP3 o M4A y vuelve a intentarlo.`); }
+    const n = buf.length, ch = buf.numberOfChannels, mono = new Float32Array(n);
+    for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
+    const SEG = RATE * 75, parts = Math.ceil(n / SEG); let text = '';
+    for (let k = 0; k < parts; k++) {
+      o.onStep(`${f.name}: transcribiendo tramo ${k + 1} de ${parts} (${Math.round(n / RATE / 60)} min en total)…`);
+      text += ' ' + await o.transcribe(wav(mono.subarray(k * SEG, (k + 1) * SEG), RATE));
+    }
+    return text;
+  }
+
+  async function readFile(f, o) {
+    const e = ext(f);
+    o = Object.assign({ onStep: () => {} }, o);
+    if (e === 'pdf') return readPdf(f, o);
+    if (e === 'docx') return readDocx(f);
+    if (e === 'pptx') return readPptx(f);
+    if (TEXT_EXT.includes(e)) { let t = await f.text(); if (e === 'srt' || e === 'vtt') t = stripSubs(t); if (e === 'html' || e === 'htm') t = new DOMParser().parseFromString(t, 'text/html').body.textContent; return t; }
+    if (IMG_EXT.includes(e)) { if (!o.ocr) throw new Error(`${f.name}: no se pueden leer imágenes en esta vista.`); return o.ocr([f], f.name, o.onStep); }
+    if (isMedia(f)) return readMedia(f, o);
+    if (e === 'doc' || e === 'ppt') throw new Error(`${f.name}: formato antiguo de Office. Guárdalo como .${e}x o PDF y vuelve a subirlo.`);
+    throw new Error(`${f.name}: formato no admitido.`);
+  }
+
+  /* Une varios archivos + texto pegado en un solo material. */
+  async function buildMaterial({ files, text }, o, onStep) {
+    let all = ''; const names = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i]; const pct = 8 + i / files.length * 80;
+      onStep(pct, `Leyendo ${f.name}…`);
+      const t = clean(await readFile(f, Object.assign({}, o, { onStep: m => onStep(pct, m) })));
+      if (t.length < 30) throw new Error(`${f.name}: no se encontró texto legible.`);
+      all += `\n\n===== ${f.name} =====\n${t}`; names.push(f.name);
+    }
+    if (text) { all += `\n\n===== Texto pegado =====\n${clean(text)}`; names.push('Texto pegado'); }
+    all = all.trim();
+    if (all.length < 200) throw new Error('El material es demasiado corto para un examen exigente (mínimo 200 caracteres).');
+    return { text: all, names };
+  }
+
+  const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+  return { readFile, buildMaterial, clean, toB64, isMedia };
+})();
+
+/* Backend de la WEB (Vercel) y de la APP (Android/iOS): habla con la API del servidor.
+   window.SIM_API = '' (mismo dominio, web) o 'https://tu-proyecto.vercel.app' (app). Ver config.js. */
+window.Backend = (() => {
+  const API = String(window.SIM_API || '').replace(/\/$/, '');
+  let tok = null, info = {};
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+  async function call(path, opts = {}) {
+    const headers = {};
+    if (tok) headers.Authorization = 'Bearer ' + tok;
+    let body;
+    if (opts.json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.json); }
+    let r;
+    try { r = await fetch(API + path, { method: opts.method || (body ? 'POST' : 'GET'), headers, body }); }
+    catch (e) { throw new Error('Sin conexión con el servidor. Revisa tu internet.'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (r.status === 401 && !/login|register/.test(path)) { tok = null; ls.del('sim_token'); }
+      const err = new Error(j.error || (r.status === 413 ? 'El contenido es demasiado grande.' : r.status === 504 ? 'El servidor tardó demasiado. Intenta de nuevo.' : 'Error ' + r.status));
+      err.status = r.status; throw err;
+    }
+    return j;
+  }
+  async function ocr(blobs, label, onStep) {
+    let out = '';
+    for (let i = 0; i < blobs.length; i += 3) {
+      onStep(`Leyendo con IA las páginas ${i + 1}–${Math.min(i + 3, blobs.length)} de ${blobs.length}…`);
+      const images = await Promise.all(blobs.slice(i, i + 3).map(async b => ({ mime: b.type || 'image/jpeg', data: await Extract.toB64(b) })));
+      out += '\n' + (await call('/api/ocr', { json: { images } })).text;
+    }
+    return out;
+  }
+  async function transcribe(wavBlob) {
+    return (await call('/api/transcribe', { json: { audio: await Extract.toB64(wavBlob) } })).text;
+  }
+  return {
+    async init() {
+      tok = ls.get('sim_token');
+      try { info = await call('/api/info'); } catch (e) { info = { ai: false, media: false, error: e.message }; }
+      return {
+        ai: !!info.ai,
+        note: info.error ? 'No se pudo conectar con el servidor: ' + info.error : info.db === false ? 'Falta configurar la base de datos del servidor (DATABASE_URL).' : !info.ai ? 'El servidor aún no tiene IA configurada (GEMINI_API_KEY gratuita).' : 'Contraseñas cifradas con bcrypt. Tus materiales y notas solo los ves tú.',
+        freeAI: !!info.ai,
+        formats: ['PDF', 'Word .docx', 'PowerPoint .pptx'].concat(info.media ? ['Audio', 'Video'] : []).concat(['Imágenes', 'TXT / SRT']),
+        dropHint: info.media ? 'Varios archivos · el audio y el video se transcriben automáticamente' : 'Varios archivos a la vez',
+        accept: '.pdf,.docx,.pptx,.txt,.md,.csv,.srt,.vtt,.html,.htm,.rtf,.png,.jpg,.jpeg,.webp,.doc,.ppt' + (info.media ? ',audio/*,video/*,.mp3,.m4a,.wav,.ogg,.mp4,.mov,.webm,.mkv' : ''),
+        apkUrl: window.Capacitor ? '' : (window.SIM_APK_URL || ''),
+        pwa: !window.Capacitor
+      };
+    },
+    async register(d) { const r = await call('/api/register', { json: d }); tok = r.token; ls.set('sim_token', tok); return r.user; },
+    async login(d) { const r = await call('/api/login', { json: d }); tok = r.token; ls.set('sim_token', tok); return r.user; },
+    async logout() { tok = null; ls.del('sim_token'); },
+    async current() { if (!tok) return null; try { return (await call('/api/me')).user; } catch (e) { return null; } },
+    listMaterials: () => call('/api/materials'),
+    async createMaterial({ title, files, text }, onStep) {
+      const { text: all, names } = await Extract.buildMaterial({ files, text }, { ocr, transcribe: info.media ? transcribe : null }, onStep);
+      if (all.length > 5000000) throw new Error('El material supera 5 millones de caracteres. Divídelo en varios materiales.');
+      const PART = 900000, parts = Math.ceil(all.length / PART);
+      onStep(92, 'Guardando material…');
+      let m = await call('/api/materials', { json: { title, text: all.slice(0, PART), total: all.length, files: names } });
+      for (let k = 1; k < parts; k++) {
+        onStep(92 + k / parts * 7, `Guardando material… parte ${k + 1} de ${parts}`);
+        m = await call('/api/materials/' + encodeURIComponent(m.id) + '/append', { json: { text: all.slice(k * PART, (k + 1) * PART) } });
+      }
+      return m;
+    },
+    deleteMaterial: id => call('/api/materials/' + encodeURIComponent(id), { method: 'DELETE' }),
+    getBank: id => call('/api/materials/' + encodeURIComponent(id) + '/questions'),
+    async generate(id, n, focus, onStep) {
+      const bank = await this.getBank(id);
+      const profile = info.profile || Engine.DEFAULT_PROFILE;
+      return Engine.orchestrate(n, bank.map(q => q.enunciado), async (k, of, count, avoid) => {
+        try { return (await call('/api/materials/' + encodeURIComponent(id) + '/generate', { json: { k, of, n: count, focus, avoid: avoid.slice(-60) } })).questions; }
+        catch (e) { if ([401, 403, 429, 503].includes(e.status)) e.fatal = true; throw e; }
+      }, onStep, profile);
+    },
+    saveAttempt: a => call('/api/attempts', { json: a }),
+    listAttempts: () => call('/api/attempts')
+  };
+})();
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCDE';
+const MIN_Q = 20;
+const S = { user:null, mats:[], atts:[], mat:null, bank:[], files:[], cfg:{n:20,mode:'examen',time:2,src:'auto'}, ex:null, info:{} };
+
+/* ---------- hoja decorativa ---------- */
+(function drawSheet(){
+  const g = $('#rows'); let h = '';
+  const fill = [2,0,4,1,3,1,0,2,4,3,0,1];
+  for (let r=0;r<12;r++){ const col = r<6?0:1, row=r%6; const x=44+col*256, y=92+row*36;
+    h += `<text x="${x}" y="${y+5}" fill="#53627f">${String(r+1).padStart(2,'0')}</text>`;
+    for (let k=0;k<5;k++){ const cx=x+42+k*36; const on=k===fill[r];
+      h += `<circle cx="${cx}" cy="${y}" r="12" fill="${on?'#1f4fe0':'#fff'}" stroke="#1f4fe0" stroke-width="2"/><text x="${cx}" y="${y+4}" text-anchor="middle" fill="${on?'#fff':'#1f4fe0'}" font-size="11">${L[k]}</text>`; } }
+  g.innerHTML = h;
+})();
+
+/* ---------- utilidades ---------- */
+function show(id){ for (const v of ['vHome','vMat','vExam','vRes']) $('#'+v).classList.toggle('hidden', v!==id); $('#topbar').classList.toggle('hidden', id==='vExam'); window.scrollTo(0,0); }
+function ask(t,p,yes='Aceptar',no='Cancelar',link=''){ return new Promise(res=>{ $('#dlgT').textContent=t; $('#dlgLink').classList.toggle('hidden',!link); if(link) $('#dlgLink').href=link; $('#dlgP').textContent=p; $('#dlgYes').textContent=yes; $('#dlgNo').textContent=no; $('#dlgNo').classList.toggle('hidden',!no); $('#dlg').classList.remove('hidden');
+  const done=v=>{ $('#dlg').classList.add('hidden'); $('#dlgYes').onclick=$('#dlgNo').onclick=null; res(v); }; $('#dlgYes').onclick=()=>done(true); $('#dlgNo').onclick=()=>done(false); }); }
+function busy(on,t,pct,log){ $('#busy').classList.toggle('hidden',!on); if(t) $('#busyT').textContent=t; if(pct!=null) $('#busyBar').style.width=Math.max(4,Math.min(100,pct))+'%'; if(log!=null) $('#busyLog').textContent=log; }
+const fmtDate = t => new Date(t).toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'});
+const fmtDur = s => { s=Math.max(0,Math.round(s)); const m=Math.floor(s/60), r=s%60; return m+':'+String(r).padStart(2,'0'); };
+const kb = n => n>=1e6 ? (n/1e6).toFixed(1)+' M' : n>=1e3 ? Math.round(n/1e3)+' mil' : String(n);
+function seg(el, items, val, on){ el.innerHTML = items.map(([v,t])=>`<button type="button" data-v="${esc(v)}" class="${String(v)===String(val)?'on':''}">${esc(t)}</button>`).join(''); el.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); on(b.dataset.v); }; }
+
+/* ---------- acceso ---------- */
+let regMode = false;
+function setAuthMode(r){ regMode=r; $('#tLogin').classList.toggle('on',!r); $('#tReg').classList.toggle('on',r); $('#tLogin').setAttribute('aria-selected',!r); $('#tReg').setAttribute('aria-selected',r);
+  $('#fName').classList.toggle('hidden',!r); $('#fPass2').classList.toggle('hidden',!r); $('#authBtn').textContent=r?'Crear mi cuenta':'Ingresar';
+  $('#authTitle').textContent=r?'Crea tu cuenta':'Bienvenido de nuevo'; $('#authSub').textContent=r?'Regístrate con tu correo y una contraseña segura.':'Ingresa con tu correo y contraseña.';
+  $('#aPass').autocomplete=r?'new-password':'current-password'; $('#authErr').textContent=''; }
+$('#tLogin').onclick=()=>setAuthMode(false); $('#tReg').onclick=()=>setAuthMode(true);
+$('#authForm').addEventListener('submit', async e=>{ e.preventDefault();
+  const email=$('#aEmail').value.trim().toLowerCase(), pass=$('#aPass').value, name=$('#aName').value.trim();
+  const err=m=>{ $('#authErr').textContent=m; };
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Escribe un correo válido.');
+  if(pass.length<8) return err('La contraseña debe tener al menos 8 caracteres.');
+  if(regMode){ if(!name) return err('Escribe tu nombre.'); if(pass!==$('#aPass2').value) return err('Las contraseñas no coinciden.'); if(!/[A-Za-z]/.test(pass)||!/\d/.test(pass)) return err('Usa letras y números en la contraseña.'); }
+  $('#authBtn').disabled=true;
+  try { S.user = regMode ? await Backend.register({name,email,password:pass}) : await Backend.login({email,password:pass}); $('#aPass').value=$('#aPass2').value=''; await enter(); }
+  catch(x){ err(x.message||'No se pudo completar.'); }
+  finally{ $('#authBtn').disabled=false; } });
+$('#logout').onclick=async()=>{ clearInterval(S.timer); S.ex=null; await Backend.logout(); S.user=null; $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); setAuthMode(false); };
+
+/* ---------- panel ---------- */
+async function enter(){
+  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#whoName').textContent=S.user.name||''; $('#whoMail').textContent=S.user.email||'';
+  $('#hello').textContent='Hola, '+((S.user.name||'').split(' ')[0]||'estudiante');
+  show('vHome'); await refresh(); await resumeIfAny();
+}
+async function refresh(){
+  try { [S.mats,S.atts] = await Promise.all([Backend.listMaterials(), Backend.listAttempts()]); }
+  catch(x){ S.mats=S.mats||[]; S.atts=S.atts||[]; }
+  renderHome();
+}
+function renderHome(){
+  const a=S.atts; $('#sAtt').textContent=a.length;
+  $('#sAvg').textContent=a.length?(a.reduce((s,x)=>s+x.nota,0)/a.length).toFixed(1):'–';
+  $('#sBest').textContent=a.length?Math.max(...a.map(x=>x.nota)).toFixed(1):'–';
+  $('#mats').innerHTML = S.mats.length ? S.mats.map(m=>`<div class="mat" data-id="${esc(m.id)}" tabindex="0" role="button"><div class="ic">${esc((m.title||'M').slice(0,2).toUpperCase())}</div><div><h3>${esc(m.title)}</h3><p class="muted small">${esc(m.qcount||0)} preguntas en banco · ${esc(kb(m.chars||0))} caracteres</p></div><span class="pill">Abrir</span></div>`).join('')
+    : `<div class="empty">Aún no tienes materiales. Sube tu primer archivo a la izquierda.</div>`;
+  $('#hist').innerHTML = histHTML(a.slice(0,6));
+}
+function histHTML(list){ return list.length ? list.map(x=>`<li><div class="n" style="color:${x.nota>=14?'var(--ok)':x.nota>=11?'var(--blue)':'var(--bad)'}">${esc(x.nota.toFixed(1))}</div><div><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</b><span class="muted small">${esc(fmtDate(x.date))} · ${esc(x.ok)}/${esc(x.total)} correctas · ${esc(x.mode==='estudio'?'Estudio':'Examen')} · ${esc(fmtDur(x.secs))}</span></div></li>`).join('') : `<li class="empty" style="display:block">Sin intentos todavía.</li>`; }
+$('#mats').onclick=e=>{ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id); };
+$('#mats').onkeydown=e=>{ if(e.key==='Enter'){ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id);} };
+$('#goHome').onclick=()=>{ show('vHome'); refresh(); };
+
+/* ---------- carga de archivos ---------- */
+const drop=$('#drop'), fileIn=$('#fileIn');
+drop.onclick=()=>fileIn.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileIn.click(); } };
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+fileIn.onchange=()=>{ addFiles(fileIn.files); fileIn.value=''; };
+function addFiles(list){ for(const f of list){ if(f.size>100*1024*1024){ $('#mErr').textContent=f.name+' supera 100 MB.'; continue; } S.files.push(f); } if(!$('#mTitle').value && S.files[0]) $('#mTitle').value=S.files[0].name.replace(/\.[^.]+$/,''); renderFiles(); }
+function renderFiles(){ $('#fileList').innerHTML=S.files.map((f,i)=>`<li><span>${esc(f.name)}</span><small class="muted">${esc((f.size/1048576).toFixed(1))} MB</small><button data-i="${i}" aria-label="Quitar">×</button></li>`).join(''); }
+$('#fileList').onclick=e=>{ const b=e.target.closest('button'); if(b){ S.files.splice(+b.dataset.i,1); renderFiles(); } };
+$('#mCreate').onclick=async()=>{
+  $('#mErr').textContent='';
+  const title=$('#mTitle').value.trim()||'Material sin título', text=$('#mText').value.trim();
+  if(!S.files.length && text.length<200) return $('#mErr').textContent='Sube al menos un archivo o pega un texto de más de 200 caracteres.';
+  busy(true,'Procesando material',5,'Leyendo archivos…');
+  try{
+    const m = await Backend.createMaterial({title, files:S.files, text}, (p,msg)=>busy(true,null,p,msg));
+    S.files=[]; renderFiles(); $('#mTitle').value=''; $('#mText').value='';
+    busy(false); await refresh(); await openMat(m.id);
+    if((m.qcount||0)===0){ const go=await ask('Material listo','Se extrajeron '+kb(m.chars)+' caracteres. ¿Generamos ahora el primer banco de 20 preguntas de nivel extremo?','Generar ahora','Más tarde'); if(go) await genQuestions(20); }
+  }catch(x){ busy(false); $('#mErr').textContent=x.message||'No se pudo procesar el material.'; }
+};
+
+/* ---------- material ---------- */
+async function openMat(id){
+  S.mat=S.mats.find(m=>m.id===id); if(!S.mat) return;
+  show('vMat'); $('#matTitle').textContent=S.mat.title;
+  $('#matMeta').textContent=`${(S.mat.files||[]).length} archivo(s) · ${kb(S.mat.chars||0)} caracteres · creado el ${fmtDate(S.mat.createdAt)}`;
+  S.bank=[]; renderBank(); $('#bankInfo').textContent='Cargando banco…';
+  try{ S.bank=await Backend.getBank(id); }catch(x){ S.bank=[]; }
+  renderBank(); renderCfg();
+}
+function renderBank(){
+  const n=S.bank.length;
+  $('#bankInfo').textContent = n ? `${n} preguntas disponibles. Cada simulacro elige al azar, prioriza las que has visto menos y baraja el orden de preguntas y alternativas.` : 'Todavía no hay preguntas. Genera el primer banco de 20.';
+  const t={}; S.bank.forEach(q=>t[q.tema]=(t[q.tema]||0)+1);
+  const arr=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,10), max=Math.max(1,...arr.map(x=>x[1]));
+  $('#bankTemas').innerHTML = arr.length ? arr.map(([k,v])=>`<div class="trow"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="small muted" style="text-align:right">${esc(v)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join('') : '<p class="muted small">Aparecerán al generar preguntas.</p>';
+  $('#matHist').innerHTML = histHTML(S.atts.filter(a=>a.mat===S.mat.id).slice(0,8));
+}
+function renderCfg(){
+  const c=S.cfg;
+  seg($('#cN'),[[20,'20'],[30,'30'],[40,'40'],[50,'50']],c.n,v=>c.n=+v);
+  seg($('#cMode'),[['examen','Examen'],['estudio','Estudio guiado']],c.mode,v=>c.mode=v);
+  seg($('#cTime'),[[1,'1 min'],[1.5,'1.5 min'],[2,'2 min'],[3,'3 min'],[0,'Sin límite']],c.time,v=>c.time=+v);
+  seg($('#cSrc'),[['auto','Banco + nuevas si faltan'],['new','Solo preguntas nuevas']],c.src,v=>c.src=v);
+}
+$('#matBack').onclick=()=>{ show('vHome'); refresh(); };
+$('#matDel').onclick=async()=>{ if(!await ask('Eliminar material','Se borrarán el material y su banco de preguntas. Tu historial de notas se conserva.','Eliminar')) return;
+  busy(true,'Eliminando',50,''); try{ await Backend.deleteMaterial(S.mat.id); }catch(x){} busy(false); show('vHome'); refresh(); };
+$('#genMore').onclick=()=>genQuestions(20);
+
+async function genQuestions(n){
+  if(!S.info.ai){ await ask('IA no disponible', S.info.note||'La generación con IA no está disponible en esta vista.','Entendido',''); return []; }
+  busy(true,'Generando preguntas de nivel extremo',4,'Analizando el material a fondo…');
+  try{
+    const added=await Backend.generate(S.mat.id, n, $('#cFocus').value.trim(), (p,msg)=>busy(true,null,p,msg));
+    S.bank=S.bank.concat(added); S.mat.qcount=S.bank.length; busy(false); renderBank();
+    if(added.length<n) await ask('Generación parcial',`Se agregaron ${added.length} de ${n} preguntas válidas (las que no cumplían el control de calidad se descartaron). Puedes generar más cuando quieras.`,'Entendido','');
+    return added;
+  }catch(x){ busy(false); await ask('No se pudo generar', x.message||'Intenta nuevamente en unos segundos.','Entendido',''); return []; }
+}
+
+/* ---------- guardado del simulacro en curso ---------- */
+const exKey=()=>'sim_exam_'+(S.user&&S.user.id);
+function saveExam(){ const e=S.ex; if(!e||e.done) return; try{ localStorage.setItem(exKey(),JSON.stringify({ items:e.items, ans:e.ans, flag:[...e.flag], locked:[...e.locked], i:e.i, mode:e.mode, pen:e.pen, limit:e.limit, elapsed:(Date.now()-e.t0)/1000, mat:S.mat.id, title:S.mat.title, at:Date.now() })); }catch(x){} }
+function clearSaved(){ try{ localStorage.removeItem(exKey()); }catch(x){} }
+async function resumeIfAny(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(exKey())||'null'); }catch(x){}
+  if(!d||!d.items||Date.now()-d.at>3*86400e3){ clearSaved(); return; }
+  const m=S.mats.find(x=>x.id===d.mat); if(!m){ clearSaved(); return; }
+  const left=d.limit? Math.max(0,d.limit-d.elapsed):null;
+  const ok=await ask('Simulacro sin terminar',`Tienes un simulacro de «${d.title}» con ${d.ans.filter(x=>x!=null).length} de ${d.items.length} respuestas${left!=null?` y ${fmtDur(left)} restantes`:''}. ¿Quieres continuarlo?`,'Continuar','Descartar');
+  if(!ok){ clearSaved(); return; }
+  S.mat=m; try{ S.bank=await Backend.getBank(m.id); }catch(x){ S.bank=[]; }
+  S.ex={ items:d.items, ans:d.ans, flag:new Set(d.flag), locked:new Set(d.locked), i:d.i||0, mode:d.mode, pen:d.pen, limit:d.limit, t0:Date.now()-d.elapsed*1000, done:false };
+  $('#exTitle').textContent=m.title; show('vExam'); renderQ(); tick(); clearInterval(S.timer); S.timer=setInterval(tick,1000);
+}
+
+/* ---------- simulacro ---------- */
+$('#start').onclick=async()=>{
+  $('#cErr').textContent=''; const c=S.cfg; let pool=S.bank;
+  if(c.src==='new'){ const added=await genQuestions(Math.max(MIN_Q,c.n)); if(!added.length) return; pool=added; }
+  else if(S.bank.length<c.n){ const need=Math.max(10,c.n-S.bank.length); const ok=await ask('Faltan preguntas',`El banco tiene ${S.bank.length} y pediste ${c.n}. Se generarán ${need} nuevas antes de empezar.`,'Generar y empezar'); if(!ok) return; await genQuestions(need); pool=S.bank; }
+  if(pool.length<MIN_Q && c.src!=='new'){ $('#cErr').textContent=`Se necesitan al menos ${MIN_Q} preguntas en el banco.`; return; }
+  if(pool.length<c.n){ const go=await ask('Menos preguntas de las pedidas',`Hay ${pool.length} preguntas válidas disponibles (las que no se apoyaban en el material se descartaron). ¿Empezar con ${pool.length}?`,'Empezar','Cancelar'); if(!go) return; }
+  const seen={}; S.atts.filter(a=>a.mat===S.mat.id).forEach(a=>(a.qids||[]).forEach(q=>seen[q]=(seen[q]||0)+1));
+  const items=Engine.buildAttempt(pool, c.n, seen);
+  S.ex={ items, ans:new Array(items.length).fill(null), flag:new Set(), i:0, mode:c.mode, pen:$('#cPen').checked, t0:Date.now(), limit:c.time? Math.round(c.time*60*items.length):0, done:false, locked:new Set() };
+  $('#exTitle').textContent=S.mat.title; $('#exSub').textContent=`${items.length} preguntas · ${c.mode==='estudio'?'Estudio guiado':'Modo examen'}${S.ex.pen?' · con descuento':''}`;
+  show('vExam'); renderQ(); tick(); clearInterval(S.timer); S.timer=setInterval(tick,1000);
+};
+function tick(){ const e=S.ex; if(!e||e.done) return; const el=(Date.now()-e.t0)/1000;
+  if(e.limit){ const left=e.limit-el; $('#timer').textContent=fmtDur(left); $('#timer').classList.toggle('low',left<120); if(left<=0){ finish(true); } }
+  else $('#timer').textContent=fmtDur(el); }
+function renderQ(){
+  const e=S.ex, q=e.items[e.i], a=e.ans[e.i], locked=e.mode==='estudio'&&e.locked.has(e.i);
+  $('#qNum').textContent=`Pregunta ${e.i+1} de ${e.items.length}`; $('#qTema').textContent=q.tema||'General';
+  $('#qStem').textContent=q.enunciado;
+  $('#qOpts').innerHTML=q.alternativas.map((o,k)=>{ let cls=a===k?'sel':''; if(locked){ cls = k===q.correcta?'ok':(a===k?'bad':''); }
+    return `<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''} aria-pressed="${a===k}"><span class="l">${L[k]}</span><span>${esc(o)}</span></button>`; }).join('');
+  $('#qFb').innerHTML = locked ? `<div class="feedback" style="border-color:${a===q.correcta?'var(--ok)':'var(--bad)'}"><b>${a===q.correcta?'Correcto':'Incorrecto — la respuesta es '+L[q.correcta]}</b>${esc(q.explicacion)}${q.cita?`<div class="quote">“${esc(q.cita)}”</div>`:''}</div>` : '';
+  $('#flag').textContent=e.flag.has(e.i)?'★ Marcada':'Marcar para revisar';
+  $('#prev').disabled=e.i===0; $('#next').textContent=e.i===e.items.length-1?'Entregar ✓':'Siguiente →';
+  $('#grid').innerHTML=e.items.map((_,k)=>`<button class="${e.ans[k]!=null?'ans':''} ${k===e.i?'cur':''} ${e.flag.has(k)?'flag':''}" data-k="${k}" aria-label="Pregunta ${k+1}">${k+1}</button>`).join('');
+  const nAns=e.ans.filter(x=>x!=null).length; $('#exBar').style.width=(nAns/e.items.length*100)+'%';
+  saveExam();
+  $('#exSub').textContent=`${nAns} de ${e.items.length} respondidas · ${e.mode==='estudio'?'Estudio guiado':'Modo examen'}${e.pen?' · con descuento':''}`;
+}
+$('#qOpts').onclick=e=>{ const b=e.target.closest('.opt'); if(!b||b.disabled) return; choose(+b.dataset.k); };
+function choose(k){ const e=S.ex; if(e.mode==='estudio'&&e.locked.has(e.i)) return; e.ans[e.i]=e.ans[e.i]===k&&e.mode!=='estudio'?null:k; if(e.mode==='estudio') e.locked.add(e.i); renderQ(); }
+$('#grid').onclick=e=>{ const b=e.target.closest('button'); if(b){ S.ex.i=+b.dataset.k; renderQ(); window.scrollTo({top:0}); } };
+$('#prev').onclick=()=>{ if(S.ex.i>0){ S.ex.i--; renderQ(); } };
+$('#next').onclick=()=>{ if(S.ex.i<S.ex.items.length-1){ S.ex.i++; renderQ(); window.scrollTo({top:0}); } else finish(false); };
+$('#flag').onclick=()=>{ const f=S.ex.flag; f.has(S.ex.i)?f.delete(S.ex.i):f.add(S.ex.i); renderQ(); };
+$('#finish').onclick=()=>finish(false);
+document.addEventListener('keydown',e=>{ if($('#vExam').classList.contains('hidden')||!S.ex||S.ex.done||!$('#dlg').classList.contains('hidden')) return; if(e.target.matches('input,textarea')) return;
+  const k=e.key.toUpperCase(); const idx='ABCDE'.indexOf(k)>=0?'ABCDE'.indexOf(k):'12345'.indexOf(e.key);
+  if(idx>=0&&k.length===1){ choose(idx); } else if(e.key==='ArrowRight') $('#next').click(); else if(e.key==='ArrowLeft') $('#prev').click(); else if(k==='M') $('#flag').click(); });
+
+async function finish(auto){
+  const e=S.ex; if(e.done) return;
+  if(!auto){ const blank=e.ans.filter(x=>x==null).length; const ok=await ask('¿Entregar el examen?', blank?`Tienes ${blank} pregunta(s) sin responder${e.flag.size?' y '+e.flag.size+' marcada(s)':''}.`:'Respondiste todas las preguntas.','Entregar','Seguir revisando'); if(!ok) return; }
+  e.done=true; clearInterval(S.timer);
+  const g=Engine.grade(e.items,e.ans,e.pen), nota=g.nota;
+  const secs=(Date.now()-e.t0)/1000; clearSaved();
+  const att={ id:Engine.uid(), mat:S.mat.id, title:S.mat.title, date:Date.now(), secs, mode:e.mode, pen:e.pen, ok:g.ok, bad:g.bad, blank:g.blank, total:g.total, pct:g.pct, nota, temas:g.temas, qids:e.items.map(q=>q.qid) };
+  S.atts.unshift(att); try{ await Backend.saveAttempt(att); }catch(x){}
+  showResults(att,g,auto);
+}
+function showResults(att,g,auto){
+  show('vRes'); const e=S.ex;
+  $('#rNota').textContent=att.nota.toFixed(1); $('#rTitle').textContent=att.title;
+  $('#rMeta').textContent=`${fmtDate(att.date)} · ${att.total} preguntas · tiempo ${fmtDur(att.secs)}${auto?' · tiempo agotado':''}${att.pen?' · con descuento de ¼':''}`;
+  $('#rOk').textContent=g.ok; $('#rBad').textContent=g.bad; $('#rBlank').textContent=g.blank; $('#rPct').textContent=g.pct+'%';
+  $('#rVerdict').textContent= att.nota>=17?'Dominio sobresaliente del material':att.nota>=14?'Buen dominio: afina los matices':att.nota>=11?'Aprobado: repasa los temas débiles':'Necesitas reforzar el material';
+  requestAnimationFrame(()=>{ $('#ringArc').style.strokeDashoffset=326.7*(1-att.nota/20); $('#ringArc').style.stroke=att.nota>=14?'var(--ok)':att.nota>=11?'var(--blue)':'var(--bad)'; });
+  $('#rTemas').innerHTML=Object.entries(g.temas).sort((a,b)=>a[1].ok/a[1].total-b[1].ok/b[1].total).map(([t,v])=>{ const p=Math.round(v.ok/v.total*100); return `<div class="trow"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t)}</span><span class="small" style="text-align:right;font-weight:700">${esc(v.ok)}/${esc(v.total)}</span><div class="bar"><i style="width:${p}%;background:${p>=70?'var(--ok)':p>=50?'var(--blue)':'var(--bad)'}"></i></div></div>`; }).join('');
+  let filt='all'; const draw=()=>{ $('#rev').innerHTML=e.items.map((q,i)=>({q,i,a:e.ans[i]})).filter(x=>filt==='all'||(filt==='bad'&&x.a!=null&&x.a!==x.q.correcta)||(filt==='blank'&&x.a==null)).map(({q,i,a})=>{
+    const st=a==null?'En blanco':a===q.correcta?'Correcta':'Incorrecta', col=a==null?'var(--mute)':a===q.correcta?'var(--ok)':'var(--bad)';
+    return `<div class="card"><div class="qhead"><span class="qnum">Pregunta ${i+1}</span><span class="pill">${esc(q.tema)}</span><span class="pill" style="color:${col}">${st}</span></div><p style="white-space:pre-line;font-weight:500">${esc(q.enunciado)}</p>
+      ${q.alternativas.map((o,k)=>`<div class="ra ${k===q.correcta?'ok':k===a?'bad':''}"><span class="l">${L[k]}</span><span>${esc(o)}</span></div>`).join('')}
+      <div class="feedback"><b>Por qué</b>${esc(q.explicacion||'—')}${q.cita?`<div class="quote">“${esc(q.cita)}”</div>`:''}</div></div>`; }).join('') || '<div class="empty">No hay preguntas en este filtro.</div>'; };
+  seg($('#rFilter'),[['all','Todas'],['bad','Incorrectas'],['blank','En blanco']],'all',v=>{ filt=v; draw(); }); draw();
+}
+$('#retry').onclick=()=>{ show('vMat'); renderBank(); $('#start').click(); };
+$('#resBack').onclick=()=>{ show('vMat'); renderBank(); };
+window.addEventListener('beforeunload',e=>{ if(S.ex&&!S.ex.done&&!$('#vExam').classList.contains('hidden')){ e.preventDefault(); e.returnValue=''; } });
+
+
+/* ---------- instalar app ---------- */
+let deferred=null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone || !!window.Capacitor;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), isAndroid=/android/i.test(navigator.userAgent);
+function updInstall(){ const show=!standalone() && (deferred || (S.info.apkUrl) || (isIOS && S.info.pwa)); document.querySelectorAll('.inst').forEach(b=>b.classList.toggle('hidden',!show)); }
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; updInstall(); });
+async function doInstall(){
+  if(deferred){ deferred.prompt(); try{ await deferred.userChoice; }catch(x){} deferred=null; updInstall(); return; }
+  const apk = S.info.apkUrl && !isIOS ? S.info.apkUrl : '';
+  const msg = isIOS ? 'En iPhone o iPad: abre esta página en Safari, toca el botón Compartir y elige «Añadir a pantalla de inicio». La app quedará instalada con su ícono.'
+    : (apk ? 'Descarga el archivo APK y ábrelo en tu celular Android. Si el sistema lo pide, permite «instalar apps de origen desconocido» para tu navegador.' : 'Abre el menú del navegador y elige «Instalar app» o «Añadir a pantalla de inicio».');
+  await ask('Instalar la app', msg, 'Cerrar', '', apk);
+}
+$('#installBtn').onclick=doInstall; $('#installBtn2').onclick=doInstall;
+
+/* ---------- botón atrás (app Android) ---------- */
+(function(){ const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App; if(!App||!App.addListener) return;
+  App.addListener('backButton', async ()=>{
+    if(!$('#dlg').classList.contains('hidden')){ $('#dlgNo').classList.contains('hidden') ? $('#dlgYes').click() : $('#dlgNo').click(); return; }
+    if(!$('#busy').classList.contains('hidden')) return;
+    if(!$('#vExam').classList.contains('hidden')){ if(await ask('Salir del simulacro','Tu avance queda guardado y podrás continuarlo al volver a entrar.','Salir','Seguir')){ saveExam(); clearInterval(S.timer); S.ex=null; show('vMat'); renderBank(); } return; }
+    if(!$('#vMat').classList.contains('hidden')||!$('#vRes').classList.contains('hidden')){ show('vHome'); refresh(); return; }
+    App.exitApp&&App.exitApp();
+  });
+})();
+
+/* ---------- arranque ---------- */
+(async()=>{
+  S.info = await Backend.init();
+  $('#fmtChips').innerHTML=S.info.formats.map(f=>`<span class="pill">${esc(f)}</span>`).join('');
+  $('#dropHint').textContent=S.info.dropHint||'Varios archivos a la vez';
+  $('#fileIn').accept=S.info.accept||'';
+  $('#authNote').textContent=S.info.note||'';
+  $('#privNote').classList.toggle('hidden',!S.info.freeAI);
+  $('#aiPill').textContent=S.info.ai?'● IA lista para generar':'IA no disponible en esta vista';
+  $('#aiPill').style.color=S.info.ai?'':'var(--bad)';
+  updInstall();
+  try{ S.user=await Backend.current(); }catch(x){ S.user=null; }
+  if(S.user) await enter(); else { $('#auth').classList.remove('hidden'); setAuthMode(false); }
+})();
+}
+</script>
+</body>
+</html>

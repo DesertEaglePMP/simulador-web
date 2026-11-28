@@ -1,0 +1,20 @@
+{
+  "name": "simulador-academico-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador de exámenes de máxima dificultad generado con IA a partir del material del estudiante (web + API).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "MOCK_AI=1 node server.js",
+    "build": "echo \"Sin paso de compilación: los archivos de public/ ya están listos.\""
+  },
+  "engines": { "node": ">=22.5" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}
