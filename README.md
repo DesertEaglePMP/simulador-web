@@ -2,7 +2,17 @@
 
 Simulador de exámenes de máxima dificultad, **100 % gratuito**. El estudiante sube su material (PDF, Word, PowerPoint, audio, video, imágenes o texto) y la IA redacta preguntas de **5 alternativas casi idénticas**, basadas **exclusivamente** en ese material. Cada intento baraja el orden de las preguntas y el de las alternativas, y reparte la respuesta correcta de forma equilibrada entre A y E.
 
-**Funciones:** registro con correo y contraseña · banco de preguntas por material que crece con cada generación · modo examen cronometrado y modo estudio con retroalimentación inmediata · descuento opcional de ¼ por error · nota vigesimal (0–20) · rendimiento por tema · revisión con explicación y cita literal del material · historial · examen en curso que se guarda solo y se puede retomar · instalable como app (Android, iPhone, PC).
+**Funciones:**
+- Registro con correo y contraseña.
+- **Banco de preguntas grande** por material (40 al inicio, ampliable con 10/20/40 más). Cada simulacro toma **20 preguntas al azar** del banco; también puedes elegir 30, 40, 50 o **todo el banco**.
+- **Agregar material** a un banco existente: las preguntas nuevas se generan solo con el material nuevo y se suman al banco.
+- **Importar cuestionarios** hechos con otra IA o herramienta: Word, PDF, Excel, CSV, JSON o texto pegado. Si el formato es raro, **Ordenar con IA** los organiza sin cambiarlos.
+- Tipos de pregunta de alta complejidad: **casos prácticos**, **completar definiciones o textos** (I, II, III) y **verdadero/falso de varios enunciados** en una sola pregunta, todas con 5 alternativas casi idénticas. Se puede filtrar el simulacro por tipo.
+- **Corrección inmediata** opcional: al marcar ves ✓ verde o ✗ roja, cuál era la correcta y la explicación.
+- Modo examen cronometrado, descuento opcional de ¼ por error, nota vigesimal (0–20), rendimiento por tema, revisión con cita literal del material e historial.
+- **Ver banco**: buscar y eliminar preguntas.
+- **Apariencia**: tema claro, oscuro o automático, y 4 colores principales.
+- El examen en curso se guarda solo y se puede retomar. Instalable como app (Android, iPhone, PC).
 
 ## Todo gratis: qué necesitas
 
@@ -66,6 +76,12 @@ npm run dev               # modo prueba con preguntas simuladas, sin clave de IA
 ```
 
 Requiere Node 22.5 o superior.
+
+## Actualizar una versión nueva en GitHub
+
+1. Abre tu repositorio `simulador-web` en GitHub → **Add file** → **Upload files**.
+2. Arrastra **todo el contenido** de la carpeta `simulador-web` nueva (reemplaza los archivos con el mismo nombre).
+3. **Commit changes**. Vercel publica la nueva versión solo en 1–2 minutos.
 
 ## Enlazar la app de Android
 

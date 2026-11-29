@@ -131,15 +131,22 @@ async function transcribe(wavBuffer) {
 }
 
 function mockAnswer(prompt) {
+  if (/^Convierte el siguiente cuestionario/.test(String(prompt))) {
+    const txt = String(prompt).split('<<<\n')[1].split('\n>>>')[0];
+    return JSON.stringify({ preguntas: require('./engine').parseQuestionnaireText(txt).map(q => ({ ...q, correcta: q.correcta == null ? 0 : q.correcta })) });
+  }
   const n = +((String(prompt).match(/EXACTAMENTE (\d+)/) || [0, 10])[1]);
   const mat = (String(prompt).split('<<<\n')[1] || '').split('\n>>>')[0];
   const sentences = mat.split(/(?<=[.;:])\s+/).filter(s => s.split(' ').length >= 10);
   const qs = [];
   for (let i = 0; i < n; i++) {
     const s = Math.random().toString(36).slice(2, 7);
+    const cita = sentences.length ? sentences[i % sentences.length].split(' ').slice(0, 25).join(' ') : 'texto';
+    if (i % 5 === 1) { qs.push({ enunciado: `Complete (${s}): el acto ______ (I) no puede ser ______ (II) por las partes.`, alternativas: ['I. nulo – II. confirmado', 'I. anulable – II. confirmado', 'I. nulo – II. declarado', 'I. ineficaz – II. confirmado', 'I. anulable – II. declarado'], correcta: 0, explicacion: 'La opción A completa correctamente.', cita, tema: 'Nulidad', tipo: 'completar' }); continue; }
+    if (i % 5 === 3) { qs.push({ enunciado: `Determine V o F (${s}):\nI. El nulo no se confirma.\nII. El anulable se confirma.\nIII. La nulidad prescribe en 2 años.\nIV. Solo las partes piden nulidad.`, alternativas: ['V V F F', 'V V V F', 'V F F F', 'F V F F', 'V V F V'], correcta: 0, explicacion: 'I y II son verdaderas.', cita, tema: 'Nulidad', tipo: 'verdadero-falso' }); continue; }
     qs.push({ enunciado: `Caso ${s}: conforme al material, si concurren los requisitos ${i + 1} y ${i + 2}, ¿qué consecuencia corresponde?`,
       alternativas: [`Procede la consecuencia principal, salvo pacto expreso (${s})`, `Procede la consecuencia principal, aun sin pacto (${s})`, `Procede la consecuencia accesoria, salvo pacto expreso (${s})`, `No procede consecuencia alguna, salvo pacto (${s})`, `Procede la consecuencia accesoria, aun sin pacto (${s})`],
-      correcta: 0, explicacion: 'La alternativa A es la correcta; la opción B falla por omitir el pacto.', cita: sentences.length ? sentences[i % sentences.length].split(' ').slice(0, 25).join(' ') : 'texto', tema: ['Requisitos', 'Efectos', 'Plazos'][i % 3], tipo: 'caso práctico' });
+      correcta: 0, explicacion: 'La alternativa A es la correcta; la opción B falla por omitir el pacto.', cita, tema: ['Requisitos', 'Efectos', 'Plazos'][i % 3], tipo: 'caso práctico' });
   }
   return JSON.stringify({ preguntas: qs });
 }

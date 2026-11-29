@@ -24,11 +24,16 @@
    COLOUR and TYPE: blanco, azul real #1f4fe0 dominante, cian #0aa5d6 de apoyo, amarillo resaltador #ffd23f de acento; Plus Jakarta Sans + Inter.
    LAYOUT: barra superior fija, contenido hasta 1180px, columnas que se apilan bajo 760px. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1226);--soft:light-dark(#f3f6ff,#111a35);--soft2:light-dark(#e7edff,#18244a);
---ink:light-dark(#0d1b3d,#e8eeff);--mute:light-dark(#53627f,#9fb0d6);--line:light-dark(#dbe3f5,#24315c);
+--bg:light-dark(#ffffff,#0e1117);--soft:light-dark(#f3f6ff,#151b2b);--soft2:light-dark(#e7edff,#1d2742);
+--ink:light-dark(#0d1b3d,#eaeef6);--mute:light-dark(#53627f,#a4adbf);--line:light-dark(#dbe3f5,#2a3140);
 --blue:light-dark(#1f4fe0,#6d8dff);--blue2:light-dark(#163bb0,#9db2ff);--cyan:light-dark(#0aa5d6,#38c6f0);
---hi:#ffd23f;--ok:light-dark(#0f9f6e,#34d399);--bad:light-dark(#e0384b,#ff7183);--card:light-dark(#ffffff,#0f1832);
---shadow:0 1px 2px rgba(13,27,61,.06),0 8px 28px rgba(31,79,224,.08)}
+--hi:#ffd23f;--ok:light-dark(#0f9f6e,#34d399);--bad:light-dark(#e0384b,#ff7183);--card:light-dark(#ffffff,#161a22);
+--shadow:0 1px 2px rgba(13,27,61,.06),0 8px 28px rgba(31,79,224,.08);
+--act:#1f4fe0;--act2:#163bb0;--deep:#0a2a8a}
+/* colores principales elegibles (Apariencia) */
+:root[data-accent=indigo]{--blue:light-dark(#4f46e5,#8f90ff);--blue2:light-dark(#3730a3,#b6b8ff);--cyan:light-dark(#7c3aed,#b39cff);--soft:light-dark(#f5f4ff,#16163a);--soft2:light-dark(#e9e7ff,#24245c);--act:#4f46e5;--act2:#3730a3;--deep:#1e1b6b}
+:root[data-accent=turquesa]{--blue:light-dark(#0e7490,#34d3ee);--blue2:light-dark(#155e75,#7be6f6);--cyan:light-dark(#0891b2,#5eead4);--soft:light-dark(#effbfd,#0b2230);--soft2:light-dark(#d7f3f8,#123548);--act:#0e7490;--act2:#155e75;--deep:#083344}
+:root[data-accent=naranja]{--blue:light-dark(#c2410c,#fb923c);--blue2:light-dark(#9a3412,#fdba74);--cyan:light-dark(#ea580c,#fdba74);--soft:light-dark(#fff6ef,#2a1a10);--soft2:light-dark(#ffe8d6,#3d2414);--act:#c2410c;--act2:#9a3412;--deep:#5a1d08}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -39,8 +44,8 @@ p{margin:0}
 .hidden{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 button,input,select,textarea{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;transition:transform .12s,background .15s;white-space:nowrap}
-.btn:hover{background:var(--blue2)}.btn:active{transform:translateY(1px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid transparent;background:var(--act);color:#fff;font-weight:600;cursor:pointer;transition:transform .12s,background .15s;white-space:nowrap}
+.btn:hover{background:var(--act2)}.btn:active{transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--blue);border-color:var(--line)}.btn.ghost:hover{background:var(--soft)}
 .btn.hl{background:var(--hi);color:#0d1b3d}.btn.hl:hover{background:#ffc400}
 .btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
@@ -59,7 +64,7 @@ textarea{min-height:110px;resize:vertical}
 
 /* ---------- acceso ---------- */
 #auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.auth-art{background:linear-gradient(155deg,#1f4fe0 0%,#163bb0 55%,#0a2a8a 100%);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:28px;position:relative;overflow:hidden}
+.auth-art{background:linear-gradient(155deg,var(--act) 0%,var(--act2) 55%,var(--deep) 100%);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:28px;position:relative;overflow:hidden}
 .auth-art h1{color:#fff;max-width:14ch}.auth-art p{color:#dbe5ff;max-width:46ch;font-size:17px}
 .brand{display:flex;align-items:center;gap:10px;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:19px}
 .brand i{width:34px;height:34px;border-radius:10px;background:var(--hi);display:grid;place-items:center;color:#0d1b3d;font-style:normal}
@@ -140,14 +145,31 @@ textarea{min-height:110px;resize:vertical}
 .qnum{font:800 15px "Plus Jakarta Sans",Inter,sans-serif;color:var(--blue)}
 .stem{font-size:clamp(17px,1.6vw,19px);line-height:1.6;font-weight:500;white-space:pre-line;margin-bottom:22px}
 .opts{display:grid;gap:10px}
-.opt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;line-height:1.5;transition:border-color .12s,background .12s}
+.opt{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;line-height:1.5;transition:border-color .12s,background .12s}
 .opt:hover{border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}
 .opt .l{width:36px;height:36px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;font:800 15px "Plus Jakarta Sans",Inter,sans-serif;color:var(--blue)}
 .opt.sel{border-color:var(--blue);background:var(--soft)}
-.opt.sel .l{background:var(--blue);color:#fff}
+.opt.sel .l{background:var(--act);border-color:var(--act);color:#fff}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}.opt.bad .l{background:var(--bad);border-color:var(--bad);color:#fff}
 .opt:disabled{cursor:default}
+.mk{font:800 22px/1 "Plus Jakarta Sans",Inter,sans-serif;align-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.mk.ok{background:var(--ok)}.mk.bad{background:var(--bad)}
+.live{font:800 15px/1 "Plus Jakarta Sans",Inter,sans-serif;padding:12px 12px;border-radius:12px;background:var(--soft);white-space:pre;color:var(--ink)}
+.btn.icon{width:44px;padding:0;font-size:19px}
+.auth-form{position:relative}.authApp{position:absolute;top:16px;right:16px}
+.modal{max-height:92vh;overflow:auto}.modal.wide{max-width:700px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.x{border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;border-radius:10px}.x:hover{background:var(--soft)}
+.mfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+.genBox{margin-top:16px;padding:16px;border-radius:14px;background:var(--soft)}
+.typeRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.impRes{margin-top:14px;padding:14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--blue)}
+.bankList{display:grid;gap:10px;margin-top:12px}
+.bq{border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px}
+.bqo{margin:8px 0 0;padding-left:22px;color:var(--mute);font-size:14px;list-style:upper-alpha}.bqo .okt{color:var(--ok);font-weight:600}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--line);cursor:pointer}.sw.on{box-shadow:0 0 0 3px var(--ink)}
 .qnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:22px}
 .feedback{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--soft);border-left:4px solid var(--blue);font-size:15px}
 .feedback b{display:block;margin-bottom:4px}
@@ -155,7 +177,8 @@ textarea{min-height:110px;resize:vertical}
 .side{position:sticky;top:84px}
 .sheetgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
 .sheetgrid button{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:14px;cursor:pointer;position:relative}
-.sheetgrid button.ans{background:var(--blue);border-color:var(--blue);color:#fff}
+.sheetgrid button.ans{background:var(--act);border-color:var(--act);color:#fff}
+.sheetgrid button.okc{background:var(--ok);border-color:var(--ok);color:#fff}.sheetgrid button.badc{background:var(--bad);border-color:var(--bad);color:#fff}
 .sheetgrid button.cur{outline:3px solid var(--cyan);outline-offset:1px}
 .sheetgrid button.flag::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hi);border:2px solid var(--card)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
@@ -183,7 +206,7 @@ textarea{min-height:110px;resize:vertical}
 @media (hover:none){.kbd{display:none}}
 @media(max-width:900px){.examgrid{grid-template-columns:minmax(0,1fr)}.side{position:static}.side .card{padding:14px}.sheetgrid{grid-template-columns:repeat(10,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){#auth{grid-template-columns:minmax(0,1fr)}.auth-art{padding-bottom:12px}.sheet{display:none}.auth-art{gap:16px}.auth-art p{font-size:15px}.hero .wrap,.grid2,.cfg{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.who{display:none}}
-@media(max-width:520px){.sheetgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px}.opt{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px}.opt .l{width:32px;height:32px}.examtop .btn.sm span{display:none}}
+@media(max-width:520px){.sheetgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px}.opt{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:12px}.mk{width:30px;height:30px;font-size:18px}.live{padding:10px 8px;font-size:13px}.opt .l{width:32px;height:32px}.examtop .btn.sm span{display:none}}
 </style>
 </head>
 <body>
@@ -206,6 +229,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
   </div>
   <div class="auth-form">
+    <button class="btn ghost sm icon authApp" id="appBtn2" aria-label="Apariencia" title="Apariencia (claro / oscuro / color)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
     <div class="auth-box">
       <h2 id="authTitle">Bienvenido de nuevo</h2>
       <p class="muted" id="authSub">Ingresa con tu correo y contraseña.</p>
@@ -233,6 +257,7 @@ textarea{min-height:110px;resize:vertical}
     <div class="brand" id="goHome"><i>A</i>Simulador Académico</div>
     <div class="sp"></div>
     <div class="who"><b id="whoName"></b><span id="whoMail"></span></div>
+    <button class="btn ghost sm icon" id="appBtn" aria-label="Apariencia" title="Apariencia (claro / oscuro / color)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
     <button class="btn ghost sm hidden inst" id="installBtn">Instalar app</button>
     <button class="btn ghost sm" id="logout">Salir</button>
   </div></header>
@@ -270,7 +295,7 @@ textarea{min-height:110px;resize:vertical}
           </details>
           <p class="muted small hidden" id="privNote" style="margin-top:12px">La IA gratuita puede usar el contenido enviado para mejorar sus servicios: evita subir datos personales o confidenciales.</p>
           <div class="err" id="mErr"></div>
-          <button class="btn" id="mCreate" style="margin-top:6px">Procesar material</button>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"><button class="btn" id="mCreate">Procesar material</button><button class="btn ghost" id="mImport">Importar cuestionario ya hecho</button></div>
         </div>
       </div>
       <div>
@@ -296,24 +321,37 @@ textarea{min-height:110px;resize:vertical}
     <div class="grid2" style="padding-top:0">
       <div class="card">
         <h2>Configurar simulacro</h2>
-        <div class="cfg" style="margin-top:18px">
-          <div><label>Número de preguntas</label><div class="seg" id="cN"></div></div>
-          <div><label>Modo</label><div class="seg" id="cMode"></div></div>
+        <p class="muted small" style="margin-top:6px">Cada simulacro toma preguntas al azar del banco y cambia el orden de preguntas y alternativas.</p>
+        <div style="margin-top:18px"><label>Preguntas por simulacro</label><div class="seg" id="cN"></div></div>
+        <div class="cfg" style="margin-top:16px">
           <div><label>Tiempo por pregunta</label><div class="seg" id="cTime"></div></div>
-          <div><label>Origen de las preguntas</label><div class="seg" id="cSrc"></div></div>
+          <div><label>Tipos de pregunta</label><div class="seg" id="cType"></div></div>
         </div>
-        <div class="field" style="margin-top:18px"><label for="cFocus">Enfoque opcional para preguntas nuevas</label><input id="cFocus" type="text" placeholder="Ej. plazos y excepciones del capítulo 3"></div>
-        <label class="check"><input type="checkbox" id="cPen"> Descontar ¼ de punto por cada respuesta incorrecta (como en exámenes de admisión)</label>
+        <div style="display:grid;gap:12px;margin-top:18px">
+          <label class="check"><input type="checkbox" id="cInst"> <span><b>Corrección inmediata:</b> al marcar ves al instante <span style="color:var(--ok);font-weight:700">✓ correcta</span> o <span style="color:var(--bad);font-weight:700">✗ incorrecta</span>, la respuesta correcta y su explicación</span></label>
+          <label class="check"><input type="checkbox" id="cPen"> <span>Descontar ¼ de punto por cada respuesta incorrecta (como en exámenes de admisión)</span></label>
+        </div>
         <div class="err" id="cErr"></div>
-        <button class="btn hl" id="start" style="margin-top:8px;min-width:220px">Comenzar simulacro</button>
+        <button class="btn hl" id="start" style="margin-top:8px;min-width:240px">Comenzar simulacro</button>
       </div>
       <div class="card">
         <h2>Banco de preguntas</h2>
         <p class="muted small" style="margin-top:6px" id="bankInfo"></p>
-        <div class="bankbar"><button class="btn ghost sm" id="genMore">+ Generar 20 preguntas nuevas</button></div>
+        <div class="typeRow" id="bankTypes"></div>
+        <div class="genBox">
+          <label>Generar más preguntas con IA</label>
+          <div class="seg" id="gN"></div>
+          <input id="cFocus" type="text" placeholder="Enfoque opcional: ej. plazos y excepciones del capítulo 3" style="margin-top:10px">
+          <button class="btn sm" id="genMore" style="margin-top:10px">Generar preguntas</button>
+        </div>
+        <div class="bankbar">
+          <button class="btn ghost sm" id="addMat">+ Agregar material</button>
+          <button class="btn ghost sm" id="impQ">Importar cuestionario</button>
+          <button class="btn ghost sm" id="viewBank">Ver banco</button>
+        </div>
         <h3 style="margin-top:22px">Temas cubiertos</h3>
         <div id="bankTemas" style="margin-top:6px"></div>
-        <h3 style="margin-top:22px">Intentos con este material</h3>
+        <h3 style="margin-top:22px">Intentos con este banco</h3>
         <ul class="hist" id="matHist"></ul>
       </div>
     </div>
@@ -322,8 +360,8 @@ textarea{min-height:110px;resize:vertical}
   <!-- EXAMEN -->
   <div id="vExam" class="hidden">
     <div class="examtop"><div class="wrap">
-      <div style="flex:1"><b id="exTitle" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><span class="muted small" id="exSub"></span></div>
-      <div class="timer" id="timer">--:--</div>
+      <div style="flex:1"><b id="exTitle" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><span class="muted small" id="exSub" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+      <div class="live hidden" id="liveScore"></div><div class="timer" id="timer">--:--</div>
       <button class="btn sm" id="finish"><span>Entregar</span> ✓</button>
     </div></div>
     <div class="wrap examgrid">
@@ -334,13 +372,13 @@ textarea{min-height:110px;resize:vertical}
         <div class="opts" id="qOpts"></div>
         <div id="qFb"></div>
         <div class="qnav"><button class="btn ghost" id="prev">← Anterior</button><button class="btn" id="next">Siguiente →</button></div>
-        <p class="muted small kbd" style="margin-top:14px">Atajos: teclas A–E o 1–5 para responder · ← → para moverte · M para marcar.</p>
+        <p class="muted small kbd" style="margin-top:14px">Atajos: teclas A–F o 1–6 para responder · ← → para moverte · M para marcar.</p>
       </div>
       <aside class="side"><div class="card">
         <h3>Hoja de respuestas</h3>
         <div class="bar" style="margin-top:12px"><i id="exBar" style="width:0"></i></div>
         <div class="sheetgrid" id="grid"></div>
-        <div class="legend"><span><i style="background:var(--blue)"></i>Respondida</span><span><i style="border:1.5px solid var(--line)"></i>Pendiente</span><span><i style="background:var(--hi);border-radius:50%"></i>Marcada</span></div>
+        <div class="legend"><span id="lgAns"><i style="background:var(--act)"></i>Respondida</span><span id="lgOk" class="hidden"><i style="background:var(--ok)"></i>Correcta</span><span id="lgBad" class="hidden"><i style="background:var(--bad)"></i>Incorrecta</span><span><i style="border:1.5px solid var(--line)"></i>Pendiente</span><span><i style="background:var(--hi);border-radius:50%"></i>Marcada</span></div>
       </div></aside>
     </div>
   </div>
@@ -368,6 +406,55 @@ textarea{min-height:110px;resize:vertical}
   </div></main>
 </div>
 
+<!-- agregar material -->
+<div class="overlay hidden" id="addModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="addT">
+  <div class="mhead"><h2 id="addT">Agregar material al banco</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <p class="muted small">Las preguntas nuevas se basarán solo en este material nuevo y se sumarán al banco actual.</p>
+  <div class="drop" id="addDrop" tabindex="0" role="button" style="margin-top:14px"><b>Arrastra archivos o toca para elegir</b><span class="muted small">PDF, Word, PowerPoint, imágenes, audio o video</span><input id="addIn" type="file" multiple hidden></div>
+  <ul class="filelist" id="addList"></ul>
+  <details style="margin-top:12px"><summary class="small" style="cursor:pointer;color:var(--blue);font-weight:600">Pegar texto</summary><textarea id="addText" style="margin-top:10px"></textarea></details>
+  <label style="margin-top:16px">Preguntas a generar con el material nuevo</label><div class="seg" id="addN"></div>
+  <div class="err" id="addErr"></div>
+  <div class="mfoot"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="addGo">Agregar y generar</button></div>
+</div></div>
+
+<!-- importar cuestionario -->
+<div class="overlay hidden" id="impModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="impT">
+  <div class="mhead"><h2 id="impT">Importar cuestionario</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <p class="muted small">Sube un cuestionario hecho con otra IA o herramienta: Word, PDF, Excel, CSV, JSON o texto. Se agregará al banco tal como está.</p>
+  <div class="field hidden" id="impTitleF" style="margin-top:14px"><label for="impTitle">Nombre del banco</label><input id="impTitle" type="text" placeholder="Ej. Banco de preguntas — Derecho Penal"></div>
+  <div class="drop" id="impDrop" tabindex="0" role="button" style="margin-top:14px"><b>Arrastra el cuestionario o toca para elegir</b><span class="muted small">.docx · .pdf · .xlsx · .csv · .json · .txt</span><input id="impIn" type="file" multiple hidden accept=".docx,.pdf,.xlsx,.xls,.ods,.csv,.tsv,.json,.txt,.md,.pptx,.png,.jpg,.jpeg"></div>
+  <ul class="filelist" id="impList"></ul>
+  <details style="margin-top:12px"><summary class="small" style="cursor:pointer;color:var(--blue);font-weight:600">Pegar el cuestionario como texto</summary><textarea id="impText" style="margin-top:10px" placeholder="1. Enunciado de la pregunta&#10;a) alternativa&#10;b) alternativa&#10;c) alternativa&#10;Respuesta: b"></textarea></details>
+  <details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--blue);font-weight:600">Formatos que reconoce</summary>
+    <div class="small muted" style="margin-top:8px;display:grid;gap:8px">
+      <p><b>Word, PDF o texto:</b> preguntas numeradas, alternativas a) b) c)… y la respuesta en una línea "Respuesta: c", marcada con * o (x), o en una clave al final ("1-c, 2-a").</p>
+      <p><b>Excel o CSV:</b> columnas Pregunta, A, B, C, D, E, Correcta (letra o texto), y opcionales Explicación y Tema.</p>
+      <p><b>Verdadero/Falso:</b> "3. Enunciado ( )" con la respuesta V o F.</p>
+      <p>Si el formato es distinto, usa <b>Ordenar con IA</b>: solo organiza tus preguntas, no las cambia.</p>
+    </div>
+    <button class="btn ghost sm" id="impExample" style="margin-top:10px">Copiar ejemplo</button>
+  </details>
+  <div class="impRes hidden" id="impRes"></div>
+  <div class="err" id="impErr"></div>
+  <div class="mfoot"><button class="btn ghost" data-close>Cancelar</button><button class="btn ghost hidden" id="impAI">Ordenar con IA</button><button class="btn" id="impRead">Leer cuestionario</button><button class="btn hidden" id="impGo">Agregar al banco</button></div>
+</div></div>
+
+<!-- ver banco -->
+<div class="overlay hidden" id="bankModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="bankT">
+  <div class="mhead"><h2 id="bankT">Banco de preguntas</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <input id="bankSearch" type="text" placeholder="Buscar en el banco…">
+  <div id="bankList" class="bankList"></div>
+</div></div>
+
+<!-- apariencia -->
+<div class="overlay hidden" id="appModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="appT">
+  <div class="mhead"><h2 id="appT">Apariencia</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <label>Tema</label><div class="seg" id="thSeg"></div>
+  <label style="margin-top:18px">Color principal</label><div class="swatches" id="acSeg"></div>
+  <div class="mfoot"><button class="btn" data-close>Listo</button></div>
+</div></div>
+
 <!-- diálogo -->
 <div class="overlay hidden" id="dlg"><div class="modal" role="dialog" aria-modal="true">
   <h2 id="dlgT"></h2><p class="muted" id="dlgP" style="margin-top:8px;white-space:pre-line"></p><a class="btn hl hidden" id="dlgLink" style="margin-top:16px;width:100%" target="_blank" rel="noopener">Descargar APK para Android</a>
@@ -389,7 +476,7 @@ textarea{min-height:110px;resize:vertical}
 })(typeof self !== 'undefined' ? self : this, function () {
   const BATCH = 10;                          // preguntas por llamada (por defecto)
   const DEFAULT_PROFILE = { batch: 10, sliceChars: 45000, fullLimit: 90000, conc: 2 };
-  const LETTERS = 'ABCDE';
+  const LETTERS = 'ABCDEF';
 
   function norm(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -447,12 +534,20 @@ ${focus ? `- Enfoque pedido por el estudiante: ${focus}\n` : ''}
   · "Es anulable, y no admite confirmación alguna"
   · "Es nulo, y solo puede confirmarse de forma tácita"
 
-4. EXPLICACIÓN Y CITA
+4. FORMATOS (mézclalos obligatoriamente en esta tanda)
+- "caso": caso práctico o análisis con 5 alternativas de texto, como arriba.
+- "completar": el enunciado reproduce una definición o un pasaje del material con 2 o 3 espacios en blanco marcados "______ (I)", "______ (II)", "______ (III)". Cada alternativa da la combinación completa con el formato "I. término – II. término – III. término"; los distractores cambian uno o dos términos por otros conceptos reales del material.
+- "verdadero-falso": el enunciado pide determinar la verdad (V) o falsedad (F) de 4 o 5 afirmaciones numeradas I., II., III., IV., V., cada una en su propia línea (separa cada afirmación con un salto de línea). Cada afirmación es un matiz fino del material (un plazo, un sujeto, una excepción alterada). Las alternativas son secuencias en el mismo orden, por ejemplo "V F V V"; los distractores difieren de la correcta en una o dos posiciones.
+- Distribución en esta tanda de ${n}: al menos ${Math.max(1, Math.round(n * 0.2))} de "completar", al menos ${Math.max(1, Math.round(n * 0.2))} de "verdadero-falso" y el resto de "caso".
+
+5. EXPLICACIÓN Y CITA
 - "explicacion": por qué la correcta lo es y por qué falla cada distractor, máximo 110 palabras. NUNCA menciones letras ni posiciones ("la A", "la opción C", "la primera"): las alternativas se barajan. Refiérete a su contenido, por ejemplo: la que dice "solo de forma expresa" falla porque…
 - "cita": copia LITERAL, palabra por palabra, de 10 a 40 palabras del MATERIAL que sustentan la respuesta correcta. Debe aparecer tal cual en el material.
 - "tema": subtema en 2 a 5 palabras.
+- "tipo": "caso", "completar" o "verdadero-falso".
+- En "verdadero-falso", la explicación indica por qué cada afirmación es V o F.
 
-5. CONTROL FINAL (hazlo antes de responder)
+6. CONTROL FINAL (hazlo antes de responder)
 - Comprueba que cada correcta se deduce de la cita, que ningún distractor también sea defendible y que no hay pistas de longitud.
 ${avoidList ? `\nNO repitas ni reformules estas preguntas que el estudiante ya tiene:\n${avoidList}\n` : ''}
 FORMATO: responde SOLO con JSON válido, sin texto adicional ni bloques de código:
@@ -522,9 +617,11 @@ ${slice.text}
       if (!stem || stem.length < 25 || opts.length !== 5 || !(c >= 0 && c <= 4) || opts.some(o => !o)) { st.malformed++; continue; }
       if (new Set(opts.map(norm)).size !== 5) { st.malformed++; continue; }
       if (opts.some(o => /^(todas|ninguna)\s+(las|de las)\s+anteriores|^[a-e]\s+y\s+[a-e]\b/i.test(o))) { st.malformed++; continue; }
+      const tipoN = norm(q.tipo || '');
+      const isVF = /verdadero|falso/.test(tipoN) || opts.every(o => /^[VF](\s*[-–,]?\s*[VF]){2,}$/i.test(o.trim()));
       // pista de longitud: la correcta mucho más larga que todas las demás
       const lens = opts.map(o => o.length), others = lens.filter((_, i) => i !== c);
-      if (lens[c] > Math.max(...others) * 1.45 && lens[c] - Math.max(...others) > 25) { st.lengthCue++; continue; }
+      if (!isVF && lens[c] > Math.max(...others) * 1.45 && lens[c] - Math.max(...others) > 25) { st.lengthCue++; continue; }
       const cita = String(q.cita || '').trim().replace(/^["“«]|["”»]$/g, '');
       if (mNorm && !grounded(cita, mNorm, mWords)) { st.ungrounded++; continue; }
       const key = norm(stem);
@@ -535,10 +632,128 @@ ${slice.text}
         id: uid(), enunciado: stem, alternativas: opts, correcta: c,
         explicacion: fixLetterRefs(String(q.explicacion || '').trim(), opts),
         cita, tema: String(q.tema || 'General').trim().slice(0, 60) || 'General',
-        tipo: String(q.tipo || '').trim().slice(0, 60)
+        tipo: isVF ? 'verdadero-falso' : /complet/.test(tipoN) ? 'completar' : (String(q.tipo || 'caso').trim().slice(0, 40) || 'caso'),
+        origen: 'ia'
       });
     }
     return out;
+  }
+
+  /* ---------- Cuestionarios importados (Word, PDF, Excel, CSV, JSON, texto) ---------- */
+  // Las importadas admiten de 2 a 6 alternativas y no exigen cita del material.
+  function letterIndex(v, opts) {
+    if (v == null) return -1;
+    if (typeof v === 'number') return v >= 0 && v < opts.length ? v : (v >= 1 && v <= opts.length ? v - 1 : -1);
+    const t = String(v).trim();
+    const m = t.match(/^\(?([A-Fa-f])\)?[\.\)]?$/) || t.match(/^(?:alternativa|opci[oó]n|letra|respuesta)?\s*\(?([A-Fa-f])\)?[\.\)]?\s*$/i);
+    if (m) { const k = LETTERS.indexOf(m[1].toUpperCase()); return k < opts.length ? k : -1; }
+    if (/^\d+$/.test(t)) { const k = +t; return k >= 1 && k <= opts.length ? k - 1 : -1; }
+    const tn = norm(t.replace(/^\(?[A-Fa-f][\)\.\-:]\s+/, ''));
+    const k = opts.findIndex(o => norm(o) === tn);
+    if (k >= 0) return k;
+    if (/^(v|verdadero|true)$/i.test(t)) return opts.findIndex(o => /^verdadero$|^v$/i.test(o.trim()));
+    if (/^(f|falso|false)$/i.test(t)) return opts.findIndex(o => /^falso$|^f$/i.test(o.trim()));
+    return -1;
+  }
+  function validateImported(list, existingStems, stats) {
+    const st = stats || {}; st.ok = 0; st.noAnswer = 0; st.bad = 0;
+    const seen = new Set((existingStems || []).map(norm));
+    const out = [];
+    for (const q of (Array.isArray(list) ? list : (list && (list.preguntas || list.questions)) || [])) {
+      if (!q) { st.bad++; continue; }
+      const stem = String(q.enunciado || q.pregunta || q.question || '').trim();
+      let opts = (q.alternativas || q.opciones || q.options || []).map(o => String(o == null ? '' : o).replace(/^\s*\(?[A-Fa-f][\)\.\-:]\s+/, '').trim()).filter(Boolean);
+      if (!stem || opts.length < 2 || opts.length > 6) { st.bad++; continue; }
+      const c = letterIndex(q.correcta != null ? q.correcta : (q.respuesta != null ? q.respuesta : q.answer), opts);
+      if (c < 0) { st.noAnswer++; continue; }
+      const key = norm(stem) + '|' + norm(opts.join('|'));
+      if (seen.has(key) || seen.has(norm(stem))) { st.bad++; continue; }
+      seen.add(key);
+      st.ok++;
+      out.push({ id: uid(), enunciado: stem.slice(0, 4000), alternativas: opts.map(o => o.slice(0, 1000)), correcta: c,
+        explicacion: fixLetterRefs(String(q.explicacion || q.justificacion || q.explanation || '').trim().slice(0, 3000), opts),
+        cita: String(q.cita || '').trim().slice(0, 600), tema: String(q.tema || q.topic || 'Importadas').trim().slice(0, 60) || 'Importadas',
+        tipo: opts.length === 2 && opts.every(o => /^(verdadero|falso|v|f)$/i.test(o)) ? 'verdadero-falso' : String(q.tipo || 'importada').slice(0, 40), origen: 'importada' });
+    }
+    return out;
+  }
+
+  /* Lee cuestionarios escritos en texto libre: "1. Pregunta… a) … b) … Respuesta: c", opciones marcadas con *, (x) o ✓,
+     o una clave al final ("1-c, 2-a" / "1. C"). */
+  function parseQuestionnaireText(text) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n');
+    const qs = []; let cur = null, mode = 'stem', inKey = false; const key = {};
+    const qRe = /^\s*(?:pregunta\s*(?:n[°ºo]\.?\s*)?)?(\d{1,3})\s*[\.\)\-:–]\s*(.+)$/i;
+    const oRe = /^\s*([\*✓✔]\s*)?\(?([a-fA-F])\s*[\)\.\-:–]\s*(.+)$/;
+    const aRe = /^\s*(?:respuesta|rpta|rspta|clave|correcta|soluci[oó]n|answer)(?:\s+correcta)?\s*[:\.\-=]\s*\(?([a-fA-F]|verdadero|falso|v|f)\b\)?(.*)$/i;
+    const eRe = /^\s*(?:explicaci[oó]n|justificaci[oó]n|fundamento|sustento|comentario)\s*[:\.\-]\s*(.*)$/i;
+    const keyHdr = /^\s*(clave(s)? de respuestas?|respuestas|solucionario|hoja de respuestas|clave)\s*:?\s*$/i;
+    const push = () => { if (cur && cur.enunciado) qs.push(cur); cur = null; };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (keyHdr.test(line)) { push(); inKey = true; continue; }
+      if (inKey) { let m, any = false; const re = /(\d{1,3})\s*[\.\-\)=:]\s*\(?([a-fA-F]|V|F)\b/g; while ((m = re.exec(line))) { key[+m[1]] = m[2]; any = true; } if (any) continue; inKey = false; }
+      let m;
+      if ((m = line.match(aRe)) && cur) { cur.correcta = m[1]; const rest = m[2].replace(/^[\s\)\.\-:]+/, '').trim(); if (rest && !cur.explicacion) cur.explicacion = rest; mode = 'after'; continue; }
+      if ((m = line.match(eRe)) && cur) { cur.explicacion = m[1]; mode = 'expl'; continue; }
+      if ((m = line.match(oRe)) && cur && (mode === 'stem' || mode === 'opts') && LETTERS.indexOf(m[2].toUpperCase()) === cur.alternativas.length) {
+        let txt = m[3].trim(); let mark = !!m[1];
+        if (/\s*(\(x\)|\[x\]|✓|✔|\(correcta\)|\*)\s*$/i.test(txt)) { mark = true; txt = txt.replace(/\s*(\(x\)|\[x\]|✓|✔|\(correcta\)|\*)\s*$/i, ''); }
+        if (mark) cur.correcta = cur.alternativas.length;
+        cur.alternativas.push(txt); mode = 'opts'; continue;
+      }
+      if ((m = line.match(qRe)) && (!cur || mode !== 'stem' || cur.alternativas.length || +m[1] === cur.num + 1)) { push(); cur = { num: +m[1], enunciado: m[2].trim(), alternativas: [] }; mode = 'stem'; continue; }
+      if (!cur) continue;
+      if (mode === 'stem') cur.enunciado += '\n' + line;
+      else if (mode === 'opts') cur.alternativas[cur.alternativas.length - 1] += ' ' + line;
+      else if (mode === 'expl') cur.explicacion += ' ' + line;
+    }
+    push();
+    for (const q of qs) {
+      if (q.correcta == null && key[q.num] != null) q.correcta = key[q.num];
+      if (q.alternativas.length === 0 && /verdadero|falso|\(\s*\)\s*$/i.test(q.enunciado)) q.alternativas = ['Verdadero', 'Falso'];
+      if (q.correcta && /^(v|f)$/i.test(q.correcta) && q.alternativas.length === 2 && /verdadero/i.test(q.alternativas[0])) q.correcta = /^v$/i.test(q.correcta) ? 0 : 1;
+    }
+    return qs.filter(q => q.alternativas.length >= 2);
+  }
+
+  /* Filas de Excel/CSV → preguntas. Detecta encabezados (Pregunta, A…F, Correcta, Explicación, Tema). */
+  function parseRows(rows) {
+    rows = (rows || []).map(r => (r || []).map(c => (c == null ? '' : String(c)).trim())).filter(r => r.some(Boolean));
+    if (!rows.length) return [];
+    const h = rows[0].map(norm);
+    const find = re => h.findIndex(x => re.test(x));
+    let iq = find(/^(pregunta|enunciado|question|item|reactivo)/);
+    const optIdx = [];
+    for (const L of 'abcdef') { const k = h.findIndex(x => x === L || new RegExp('^(opcion|alternativa|option|respuesta|alt)\\s*' + L + '$').test(x)); if (k >= 0) optIdx.push(k); }
+    let ic = find(/^(correcta|respuesta correcta|clave|answer|correct|rpta|respuesta)$/);
+    const ie = find(/^(explicacion|justificacion|fundamento|explanation|retroalimentacion)/), it = find(/^(tema|topic|unidad|capitulo)/);
+    let body = rows.slice(1);
+    if (iq < 0 || optIdx.length < 2 || ic < 0) {
+      // sin encabezados reconocibles: Pregunta, A, B, C, D, (E), Correcta
+      body = rows; iq = 0; ic = -1; optIdx.length = 0;
+    }
+    return body.map(r => {
+      let opts, corr;
+      if (ic >= 0) { opts = optIdx.map(k => r[k]).filter(Boolean); corr = r[ic]; }
+      else { const cells = r.slice(1).filter(Boolean); corr = cells.pop(); opts = cells; }
+      return { enunciado: r[iq], alternativas: opts, correcta: corr, explicacion: ie >= 0 ? r[ie] : '', tema: it >= 0 ? r[it] : '' };
+    });
+  }
+
+  function buildStructurePrompt(text) {
+    return `Convierte el siguiente cuestionario a JSON. NO inventes preguntas, NO cambies el contenido, NO corrijas respuestas: solo estructura lo que está escrito.
+- Copia cada enunciado y sus alternativas tal cual (sin las letras iniciales).
+- "correcta": índice (0 a 5) de la alternativa correcta según el propio texto (respuesta indicada, opción marcada o clave de respuestas). Si el texto no indica la respuesta, usa null.
+- Si una pregunta es de verdadero/falso simple, usa alternativas ["Verdadero","Falso"].
+- Incluye "explicacion" solo si el texto la trae.
+Responde SOLO con JSON: {"preguntas":[{"enunciado":"...","alternativas":["...","..."],"correcta":0,"explicacion":"","tema":""}]}
+
+CUESTIONARIO:
+<<<
+${text}
+>>>`;
   }
 
   function rnd(n) {
@@ -591,12 +806,15 @@ ${slice.text}
     while (positions.length < chosen.length) positions = positions.concat(shuffle([0, 1, 2, 3, 4]));
     positions = shuffle(positions.slice(0, chosen.length));
     return chosen.map((q, i) => {
-      const target = positions[i];
+      const count = q.alternativas.length;
+      const keepOrder = q.tipo === 'verdadero-falso' && count === 2; // Verdadero / Falso siempre en ese orden
+      const target = keepOrder ? q.correcta : count === 5 ? positions[i] : rnd(count);
       const wrong = shuffle(q.alternativas.filter((_, k) => k !== q.correcta));
       const opts = []; let w = 0;
-      for (let k = 0; k < 5; k++) opts.push(k === target ? q.alternativas[q.correcta] : wrong[w++]);
+      if (keepOrder) opts.push(...q.alternativas);
+      else for (let k = 0; k < count; k++) opts.push(k === target ? q.alternativas[q.correcta] : wrong[w++]);
       return { qid: q.id, enunciado: q.enunciado, alternativas: opts, correcta: target,
-        explicacion: q.explicacion, cita: q.cita, tema: q.tema, tipo: q.tipo };
+        explicacion: q.explicacion, cita: q.cita, tema: q.tema, tipo: q.tipo, origen: q.origen };
     });
   }
 
@@ -614,7 +832,7 @@ ${slice.text}
       nota: total ? Math.round(pts * 200 / total) / 10 : 0, temas };
   }
 
-  return { BATCH, DEFAULT_PROFILE, sliceFor, buildPrompt, extractJson, validate, grounded, fixLetterRefs, orchestrate, shuffle, buildAttempt, grade, norm, uid };
+  return { LETTERS, validateImported, parseQuestionnaireText, parseRows, buildStructurePrompt, letterIndex, BATCH, DEFAULT_PROFILE, sliceFor, buildPrompt, extractJson, validate, grounded, fixLetterRefs, orchestrate, shuffle, buildAttempt, grade, norm, uid };
 });
 </script>
 <script>/* Lectura de archivos en el navegador (PDF, Word, PowerPoint, texto, imágenes, audio y video).
@@ -624,8 +842,9 @@ window.Extract = (() => {
   // si no (versión claude.ai), desde cdnjs.
   const V = window.SIM_VENDOR, CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
   const LIBS = V ? {
-    pdf: [V + 'pdf.min.js', V + 'pdf.worker.min.js'], mammoth: [V + 'mammoth.browser.min.js'], zip: [V + 'jszip.min.js']
+    pdf: [V + 'pdf.min.js', V + 'pdf.worker.min.js'], mammoth: [V + 'mammoth.browser.min.js'], zip: [V + 'jszip.min.js'], xlsx: [V + 'xlsx.full.min.js']
   } : {
+    xlsx: [CDN + 'xlsx/0.18.5/xlsx.full.min.js'],
     pdf: [CDN + 'pdf.js/3.11.174/pdf.min.js', CDN + 'pdf.js/3.11.174/pdf.worker.min.js'],
     mammoth: [CDN + 'mammoth/1.6.0/mammoth.browser.min.js'],
     zip: [CDN + 'jszip/3.10.1/jszip.min.js']
@@ -758,8 +977,35 @@ window.Extract = (() => {
     return { text: all, names };
   }
 
+  /* Importar cuestionarios ya hechos (otra IA, Word, Excel, Google Forms exportado, JSON…). */
+  async function readSheetRows(f) {
+    await need('xlsx');
+    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' });
+    let rows = [];
+    for (const name of wb.SheetNames) rows = rows.concat(XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' }));
+    return rows;
+  }
+  async function importQuestionnaire({ files, text }, o, onStep) {
+    let structured = [], loose = '';
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], e = ext(f);
+      onStep && onStep(10 + i / files.length * 70, `Leyendo ${f.name}…`);
+      if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(e)) structured = structured.concat(Engine.parseRows(await readSheetRows(f)));
+      else if (e === 'json') { const j = JSON.parse(await f.text()); structured = structured.concat(Array.isArray(j) ? j : (j.preguntas || j.questions || [])); }
+      else loose += '\n\n' + clean(await readFile(f, Object.assign({ onStep: () => {} }, o)));
+    }
+    if (text) {
+      const t = text.trim();
+      if (/^[\[{]/.test(t)) { try { const j = JSON.parse(t); structured = structured.concat(Array.isArray(j) ? j : (j.preguntas || j.questions || [])); } catch (x) { loose += '\n\n' + t; } }
+      else if (/\t/.test(t) && t.split('\n').length > 1) structured = structured.concat(Engine.parseRows(t.split('\n').map(l => l.split('\t'))));
+      else loose += '\n\n' + t;
+    }
+    const fromText = loose.trim() ? Engine.parseQuestionnaireText(loose) : [];
+    return { candidates: structured.concat(fromText), loose: loose.trim() };
+  }
+
   const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
-  return { readFile, buildMaterial, clean, toB64, isMedia };
+  return { readFile, buildMaterial, importQuestionnaire, clean, toB64, isMedia };
 })();
 
 /* Backend de la WEB (Vercel) y de la APP (Android/iOS): habla con la API del servidor.
@@ -828,13 +1074,36 @@ window.Backend = (() => {
       }
       return m;
     },
+    // agrega material a un banco existente; devuelve la posición desde donde empieza el texto nuevo
+    async addMaterial(id, { files, text }, onStep) {
+      const { text: all, names } = await Extract.buildMaterial({ files, text }, { ocr, transcribe: info.media ? transcribe : null }, onStep);
+      const before = (await call('/api/materials')).find(x => x.id === id);
+      const from = before ? before.chars : 0;
+      const PART = 900000; let m = before;
+      for (let k = 0; k * PART < all.length; k++) {
+        onStep(92 + k / Math.ceil(all.length / PART) * 7, 'Agregando material…');
+        m = await call('/api/materials/' + encodeURIComponent(id) + '/append', { json: { text: (k === 0 ? '\n\n' : '') + all.slice(k * PART, (k + 1) * PART) } });
+      }
+      return { from, material: m, names };
+    },
+    createEmpty: title => call('/api/materials', { json: { title, text: '', total: 0, empty: true, files: [] } }),
+    async importQuestions(id, list) { return call('/api/materials/' + encodeURIComponent(id) + '/import', { json: { questions: list } }); },
+    deleteQuestion: (id, qid) => call('/api/materials/' + encodeURIComponent(id) + '/questions/' + encodeURIComponent(qid), { method: 'DELETE' }),
+    async structure(text, onStep) {
+      const CH = 40000, parts = []; for (let i = 0; i < text.length; i += CH) parts.push(text.slice(i, i + CH));
+      let out = [];
+      for (let k = 0; k < parts.length; k++) { onStep && onStep(10 + k / parts.length * 85, `Ordenando con IA… parte ${k + 1} de ${parts.length}`); out = out.concat((await call('/api/structure', { json: { text: parts[k] } })).questions || []); }
+      return out;
+    },
+    readImport: (input, onStep) => Extract.importQuestionnaire(input, { ocr }, onStep),
     deleteMaterial: id => call('/api/materials/' + encodeURIComponent(id), { method: 'DELETE' }),
     getBank: id => call('/api/materials/' + encodeURIComponent(id) + '/questions'),
-    async generate(id, n, focus, onStep) {
+    async generate(id, n, focus, onStep, opts) {
+      const from = (opts && opts.from) || 0;
       const bank = await this.getBank(id);
       const profile = info.profile || Engine.DEFAULT_PROFILE;
       return Engine.orchestrate(n, bank.map(q => q.enunciado), async (k, of, count, avoid) => {
-        try { return (await call('/api/materials/' + encodeURIComponent(id) + '/generate', { json: { k, of, n: count, focus, avoid: avoid.slice(-60) } })).questions; }
+        try { return (await call('/api/materials/' + encodeURIComponent(id) + '/generate', { json: { k, of, n: count, focus, from, avoid: avoid.slice(-60) } })).questions; }
         catch (e) { if ([401, 403, 429, 503].includes(e.status)) e.fatal = true; throw e; }
       }, onStep, profile);
     },
@@ -847,9 +1116,9 @@ window.Backend = (() => {
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const L = 'ABCDE';
+const L = 'ABCDEF';
 const MIN_Q = 20;
-const S = { user:null, mats:[], atts:[], mat:null, bank:[], files:[], cfg:{n:20,mode:'examen',time:2,src:'auto'}, ex:null, info:{} };
+const S = { user:null, mats:[], atts:[], mat:null, bank:[], files:[], cfg:{n:20,time:2,type:'all',inst:false}, genN:20, ex:null, info:{} };
 
 /* ---------- hoja decorativa ---------- */
 (function drawSheet(){
@@ -911,7 +1180,7 @@ function renderHome(){
     : `<div class="empty">Aún no tienes materiales. Sube tu primer archivo a la izquierda.</div>`;
   $('#hist').innerHTML = histHTML(a.slice(0,6));
 }
-function histHTML(list){ return list.length ? list.map(x=>`<li><div class="n" style="color:${x.nota>=14?'var(--ok)':x.nota>=11?'var(--blue)':'var(--bad)'}">${esc(x.nota.toFixed(1))}</div><div><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</b><span class="muted small">${esc(fmtDate(x.date))} · ${esc(x.ok)}/${esc(x.total)} correctas · ${esc(x.mode==='estudio'?'Estudio':'Examen')} · ${esc(fmtDur(x.secs))}</span></div></li>`).join('') : `<li class="empty" style="display:block">Sin intentos todavía.</li>`; }
+function histHTML(list){ return list.length ? list.map(x=>`<li><div class="n" style="color:${x.nota>=14?'var(--ok)':x.nota>=11?'var(--blue)':'var(--bad)'}">${esc(x.nota.toFixed(1))}</div><div><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</b><span class="muted small">${esc(fmtDate(x.date))} · ${esc(x.ok)}/${esc(x.total)} correctas · ${esc(x.mode==='estudio'?'Corrección inmediata':'Examen')} · ${esc(fmtDur(x.secs))}</span></div></li>`).join('') : `<li class="empty" style="display:block">Sin intentos todavía.</li>`; }
 $('#mats').onclick=e=>{ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id); };
 $('#mats').onkeydown=e=>{ if(e.key==='Enter'){ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id);} };
 $('#goHome').onclick=()=>{ show('vHome'); refresh(); };
@@ -935,7 +1204,7 @@ $('#mCreate').onclick=async()=>{
     const m = await Backend.createMaterial({title, files:S.files, text}, (p,msg)=>busy(true,null,p,msg));
     S.files=[]; renderFiles(); $('#mTitle').value=''; $('#mText').value='';
     busy(false); await refresh(); await openMat(m.id);
-    if((m.qcount||0)===0){ const go=await ask('Material listo','Se extrajeron '+kb(m.chars)+' caracteres. ¿Generamos ahora el primer banco de 20 preguntas de nivel extremo?','Generar ahora','Más tarde'); if(go) await genQuestions(20); }
+    if((m.qcount||0)===0){ const go=await ask('Material listo','Se extrajeron '+kb(m.chars)+' caracteres. ¿Generamos ahora un banco de 40 preguntas de nivel extremo? Cada simulacro tomará 20 al azar.','Generar 40 preguntas','Más tarde'); if(go) await genQuestions(40); }
   }catch(x){ busy(false); $('#mErr').textContent=x.message||'No se pudo procesar el material.'; }
 };
 
@@ -948,36 +1217,155 @@ async function openMat(id){
   try{ S.bank=await Backend.getBank(id); }catch(x){ S.bank=[]; }
   renderBank(); renderCfg();
 }
+const TIPOS={ 'caso':'Caso / análisis', 'completar':'Completar', 'verdadero-falso':'Verdadero / Falso', 'importada':'Importada' };
+const tipoOf=q=> q.tipo==='completar'||q.tipo==='verdadero-falso' ? q.tipo : (q.origen==='importada' ? 'importada' : 'caso');
 function renderBank(){
-  const n=S.bank.length;
-  $('#bankInfo').textContent = n ? `${n} preguntas disponibles. Cada simulacro elige al azar, prioriza las que has visto menos y baraja el orden de preguntas y alternativas.` : 'Todavía no hay preguntas. Genera el primer banco de 20.';
+  const n=S.bank.length, imp=S.bank.filter(q=>q.origen==='importada').length;
+  $('#bankInfo').textContent = n ? `${n} preguntas en el banco${imp?` (${n-imp} generadas con IA · ${imp} importadas)`:''}.` : 'El banco está vacío. Genera preguntas con IA, agrega material o importa un cuestionario.';
+  const ty={}; S.bank.forEach(q=>{ const t=tipoOf(q); ty[t]=(ty[t]||0)+1; });
+  $('#bankTypes').innerHTML=Object.entries(ty).map(([k,v])=>`<span class="pill">${esc(TIPOS[k]||k)} · ${esc(v)}</span>`).join('');
   const t={}; S.bank.forEach(q=>t[q.tema]=(t[q.tema]||0)+1);
   const arr=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,10), max=Math.max(1,...arr.map(x=>x[1]));
-  $('#bankTemas').innerHTML = arr.length ? arr.map(([k,v])=>`<div class="trow"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="small muted" style="text-align:right">${esc(v)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join('') : '<p class="muted small">Aparecerán al generar preguntas.</p>';
+  $('#bankTemas').innerHTML = arr.length ? arr.map(([k,v])=>`<div class="trow"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="small muted" style="text-align:right">${esc(v)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join('') : '<p class="muted small">Aparecerán al generar o importar preguntas.</p>';
   $('#matHist').innerHTML = histHTML(S.atts.filter(a=>a.mat===S.mat.id).slice(0,8));
+  const hasText=(S.mat.chars||0)>=200; $('#genMore').disabled=!hasText; $('#genMore').title=hasText?'':'Agrega material para generar con IA';
+  renderCfg();
 }
 function renderCfg(){
-  const c=S.cfg;
-  seg($('#cN'),[[20,'20'],[30,'30'],[40,'40'],[50,'50']],c.n,v=>c.n=+v);
-  seg($('#cMode'),[['examen','Examen'],['estudio','Estudio guiado']],c.mode,v=>c.mode=v);
+  const c=S.cfg, n=S.bank.length;
+  seg($('#cN'),[[20,'20'],[30,'30'],[40,'40'],[50,'50'],['all',`Todo el banco (${n})`]],c.n,v=>c.n=v==='all'?'all':+v);
   seg($('#cTime'),[[1,'1 min'],[1.5,'1.5 min'],[2,'2 min'],[3,'3 min'],[0,'Sin límite']],c.time,v=>c.time=+v);
-  seg($('#cSrc'),[['auto','Banco + nuevas si faltan'],['new','Solo preguntas nuevas']],c.src,v=>c.src=v);
+  seg($('#cType'),[['all','Todos'],['caso','Casos'],['completar','Completar'],['verdadero-falso','V / F']].concat(S.bank.some(q=>q.origen==='importada')?[['importada','Importadas']]:[]),c.type,v=>c.type=v);
+  seg($('#gN'),[[10,'10'],[20,'20'],[40,'40']],S.genN,v=>S.genN=+v);
+  $('#cInst').checked=c.inst; $('#cInst').onchange=()=>c.inst=$('#cInst').checked;
 }
 $('#matBack').onclick=()=>{ show('vHome'); refresh(); };
 $('#matDel').onclick=async()=>{ if(!await ask('Eliminar material','Se borrarán el material y su banco de preguntas. Tu historial de notas se conserva.','Eliminar')) return;
   busy(true,'Eliminando',50,''); try{ await Backend.deleteMaterial(S.mat.id); }catch(x){} busy(false); show('vHome'); refresh(); };
-$('#genMore').onclick=()=>genQuestions(20);
+$('#genMore').onclick=()=>genQuestions(S.genN);
 
-async function genQuestions(n){
+async function genQuestions(n,opts){
   if(!S.info.ai){ await ask('IA no disponible', S.info.note||'La generación con IA no está disponible en esta vista.','Entendido',''); return []; }
   busy(true,'Generando preguntas de nivel extremo',4,'Analizando el material a fondo…');
   try{
-    const added=await Backend.generate(S.mat.id, n, $('#cFocus').value.trim(), (p,msg)=>busy(true,null,p,msg));
+    const added=await Backend.generate(S.mat.id, n, $('#cFocus').value.trim(), (p,msg)=>busy(true,null,p,msg), opts||{});
     S.bank=S.bank.concat(added); S.mat.qcount=S.bank.length; busy(false); renderBank();
     if(added.length<n) await ask('Generación parcial',`Se agregaron ${added.length} de ${n} preguntas válidas (las que no cumplían el control de calidad se descartaron). Puedes generar más cuando quieras.`,'Entendido','');
     return added;
   }catch(x){ busy(false); await ask('No se pudo generar', x.message||'Intenta nuevamente en unos segundos.','Entendido',''); return []; }
 }
+
+/* ---------- ventanas (modales) ---------- */
+function openM(id){ $('#'+id).classList.remove('hidden'); const f=$('#'+id).querySelector('input:not([type=file]):not(.hidden),button'); setTimeout(()=>f&&f.focus(),30); }
+function closeM(id){ $('#'+id).classList.add('hidden'); }
+const MODALS=['addModal','impModal','bankModal','appModal'];
+MODALS.forEach(id=>{ const el=$('#'+id); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-close]')) closeM(id); }); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!$('#dlg').classList.contains('hidden')||!$('#busy').classList.contains('hidden')) return; const open=MODALS.find(id=>!$('#'+id).classList.contains('hidden')); if(open) closeM(open); });
+function makeDrop(drop,input,list,arr,onChange){
+  const render=()=>{ list.innerHTML=arr.map((f,i)=>`<li><span>${esc(f.name)}</span><small class="muted">${esc((f.size/1048576).toFixed(1))} MB</small><button data-i="${i}" aria-label="Quitar">×</button></li>`).join(''); onChange&&onChange(); };
+  drop.onclick=()=>input.click(); drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); input.click(); } };
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop',e=>{ arr.push(...e.dataTransfer.files); render(); });
+  input.onchange=()=>{ arr.push(...input.files); input.value=''; render(); };
+  list.onclick=e=>{ const b=e.target.closest('button'); if(b){ arr.splice(+b.dataset.i,1); render(); } };
+  return { reset(){ arr.length=0; render(); } };
+}
+
+/* ---------- agregar material a un banco existente ---------- */
+const addFilesArr=[]; const addDZ=makeDrop($('#addDrop'),$('#addIn'),$('#addList'),addFilesArr);
+let addN=20;
+$('#addMat').onclick=()=>{ addDZ.reset(); $('#addText').value=''; $('#addErr').textContent=''; seg($('#addN'),[[10,'10'],[20,'20'],[40,'40']],addN,v=>addN=+v); $('#addIn').accept=$('#fileIn').accept; openM('addModal'); };
+$('#addGo').onclick=async()=>{
+  const text=$('#addText').value.trim(); $('#addErr').textContent='';
+  if(!addFilesArr.length && text.length<200) return $('#addErr').textContent='Sube al menos un archivo o pega más de 200 caracteres.';
+  busy(true,'Agregando material',5,'Leyendo archivos…');
+  try{
+    const r=await Backend.addMaterial(S.mat.id,{files:addFilesArr.slice(),text},(p,msg)=>busy(true,null,p,msg));
+    Object.assign(S.mat, r.material||{}); busy(false); closeM('addModal');
+    $('#matMeta').textContent=`${(S.mat.files||[]).length} archivo(s) · ${kb(S.mat.chars||0)} caracteres`;
+    await genQuestions(addN,{from:r.from});
+  }catch(x){ busy(false); $('#addErr').textContent=x.message||'No se pudo agregar el material.'; }
+};
+
+/* ---------- importar cuestionario ---------- */
+const impFilesArr=[]; let impTarget=null, impCands=[], impLoose='';
+const impDZ=makeDrop($('#impDrop'),$('#impIn'),$('#impList'),impFilesArr,()=>impStage('read'));
+function impStage(st){ $('#impRead').classList.toggle('hidden',st!=='read'); $('#impGo').classList.toggle('hidden',st!=='go'); if(st==='read'){ $('#impRes').classList.add('hidden'); $('#impAI').classList.add('hidden'); } }
+function openImport(target){
+  impTarget=target; impCands=[]; impLoose=''; impDZ.reset(); $('#impText').value=''; $('#impErr').textContent=''; $('#impTitle').value='';
+  $('#impTitleF').classList.toggle('hidden',!!target); $('#impT').textContent=target?'Importar al banco «'+target.title+'»':'Importar cuestionario como banco nuevo';
+  impStage('read'); openM('impModal');
+}
+$('#impText').addEventListener('input',()=>impStage('read'));
+$('#impQ').onclick=()=>openImport(S.mat); $('#mImport').onclick=()=>openImport(null);
+$('#impExample').onclick=async()=>{ const ex='1. Enunciado de la primera pregunta\na) Primera alternativa\nb) Segunda alternativa\nc) Tercera alternativa\nd) Cuarta alternativa\ne) Quinta alternativa\nRespuesta: c\nExplicación: motivo opcional\n\n2. El acto nulo puede confirmarse. ( )\nRespuesta: F'; try{ await navigator.clipboard.writeText(ex); $('#impExample').textContent='Ejemplo copiado'; }catch(x){ $('#impText').value=ex; $('#impText').closest('details').open=true; } };
+function showImpResult(){
+  const st={}; const valid=Engine.validateImported(impCands, S.bank.map(q=>q.enunciado), st);
+  const res=$('#impRes'); res.classList.remove('hidden');
+  res.innerHTML = `<b>${valid.length} pregunta(s) listas para agregar</b>`+(st.noAnswer?`<p class="small" style="color:var(--bad);margin-top:4px">${esc(st.noAnswer)} sin respuesta correcta identificada (no se agregarán).</p>`:'')+(st.bad?`<p class="small muted">${esc(st.bad)} repetidas o incompletas.</p>`:'')+(valid[0]?`<p class="small muted" style="margin-top:8px">Ejemplo: ${esc(valid[0].enunciado.slice(0,140))} → <b>${esc(valid[0].alternativas[valid[0].correcta].slice(0,60))}</b></p>`:'');
+  $('#impAI').classList.toggle('hidden', !(S.info.ai && impLoose && (st.noAnswer || valid.length===0 || valid.length<3)));
+  impStage(valid.length?'go':'none'); if(!valid.length){ $('#impRead').classList.add('hidden'); }
+  return valid;
+}
+$('#impRead').onclick=async()=>{
+  $('#impErr').textContent=''; const text=$('#impText').value;
+  if(!impFilesArr.length && !text.trim()) return $('#impErr').textContent='Sube un archivo o pega el cuestionario.';
+  busy(true,'Leyendo cuestionario',10,'');
+  try{ const r=await Backend.readImport({files:impFilesArr.slice(),text},(p,msg)=>busy(true,null,p,msg)); impCands=r.candidates; impLoose=r.loose; busy(false); showImpResult(); if(!impCands.length&&!S.info.ai) $('#impErr').textContent='No se reconocieron preguntas. Revisa el formato.'; }
+  catch(x){ busy(false); $('#impErr').textContent=x.message||'No se pudo leer el archivo.'; }
+};
+$('#impAI').onclick=async()=>{
+  busy(true,'Ordenando el cuestionario con IA',8,'La IA solo organiza tus preguntas; no las cambia.');
+  try{ const out=await Backend.structure(impLoose,(p,msg)=>busy(true,null,p,msg)); busy(false); if(out.length) impCands=out; showImpResult(); $('#impAI').classList.add('hidden'); }
+  catch(x){ busy(false); $('#impErr').textContent=x.message||'La IA no pudo ordenar el cuestionario.'; }
+};
+$('#impGo').onclick=async()=>{
+  $('#impErr').textContent='';
+  try{
+    busy(true,'Agregando preguntas',40,'');
+    let target=impTarget;
+    if(!target){ const title=$('#impTitle').value.trim()||'Cuestionario importado'; target=await Backend.createEmpty(title); }
+    const r=await Backend.importQuestions(target.id, impCands);
+    busy(false); closeM('impModal'); await refresh();
+    await openMat(target.id);
+    await ask('Cuestionario importado',`Se agregaron ${r.questions.length} preguntas al banco.`+(r.stats&&r.stats.noAnswer?` ${r.stats.noAnswer} no tenían respuesta identificada.`:''),'Entendido','');
+  }catch(x){ busy(false); $('#impErr').textContent=x.message||'No se pudieron agregar.'; }
+};
+
+/* ---------- ver y depurar el banco ---------- */
+function drawBank(){
+  const qx=Engine.norm($('#bankSearch').value);
+  const list=S.bank.filter(q=>!qx||Engine.norm(q.enunciado+' '+q.alternativas.join(' ')+' '+q.tema).includes(qx));
+  $('#bankT').textContent=`Banco de preguntas (${S.bank.length})`;
+  $('#bankList').innerHTML=list.slice(0,300).map(q=>`<div class="bq"><div class="qhead" style="margin-bottom:6px"><span class="pill">${esc(TIPOS[tipoOf(q)]||'')}</span><span class="pill">${esc(q.tema)}</span><span style="flex:1"></span><button class="btn danger sm" data-del="${esc(q.id)}">Eliminar</button></div><p style="white-space:pre-line;font-weight:500">${esc(q.enunciado)}</p><ol class="bqo">${q.alternativas.map((o,k)=>`<li class="${k===q.correcta?'okt':''}">${k===q.correcta?'✓ ':''}${esc(o)}</li>`).join('')}</ol></div>`).join('') || '<div class="empty">Sin resultados.</div>';
+}
+$('#viewBank').onclick=()=>{ $('#bankSearch').value=''; drawBank(); openM('bankModal'); };
+$('#bankSearch').oninput=drawBank;
+$('#bankList').onclick=async e=>{ const b=e.target.closest('[data-del]'); if(!b) return; const id=b.dataset.del;
+  if(!await ask('Eliminar pregunta','Se quitará del banco de forma permanente.','Eliminar')) return;
+  try{ await Backend.deleteQuestion(S.mat.id,id); S.bank=S.bank.filter(q=>q.id!==id); S.mat.qcount=S.bank.length; drawBank(); renderBank(); }catch(x){ await ask('No se pudo eliminar',x.message||'','Entendido',''); } };
+
+/* ---------- apariencia: claro / oscuro / sistema + color ---------- */
+const root=document.documentElement, viewerTheme=root.getAttribute('data-theme');
+const pref={ theme:'light', accent:'azul' };
+try{ const t=localStorage.getItem('sim_theme'), a=localStorage.getItem('sim_accent'); if(t) pref.theme=t; if(a) pref.accent=a; }catch(x){}
+const ACCENTS=[['azul','#1f4fe0','Azul'],['indigo','#4f46e5','Índigo'],['turquesa','#0e7490','Turquesa'],['naranja','#c2410c','Naranja']];
+function applyTheme(){
+  if(pref.theme==='system'){ if(viewerTheme) root.setAttribute('data-theme',viewerTheme); else root.removeAttribute('data-theme'); }
+  else root.setAttribute('data-theme',pref.theme);
+  root.setAttribute('data-accent',pref.accent);
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',(ACCENTS.find(a=>a[0]===pref.accent)||ACCENTS[0])[1]);
+}
+function savePref(){ try{ localStorage.setItem('sim_theme',pref.theme); localStorage.setItem('sim_accent',pref.accent); }catch(x){} applyTheme(); }
+function openApp(){
+  seg($('#thSeg'),[['light','☀ Claro'],['dark','☾ Oscuro'],['system','Automático']],pref.theme,v=>{ pref.theme=v; savePref(); });
+  $('#acSeg').innerHTML=ACCENTS.map(([k,c,n])=>`<button class="sw ${pref.accent===k?'on':''}" data-a="${k}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+  openM('appModal');
+}
+$('#acSeg').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b) return; pref.accent=b.dataset.a; savePref(); $('#acSeg').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); };
+$('#appBtn').onclick=openApp; $('#appBtn2').onclick=openApp;
+applyTheme();
 
 /* ---------- guardado del simulacro en curso ---------- */
 const exKey=()=>'sim_exam_'+(S.user&&S.user.id);
@@ -997,15 +1385,22 @@ async function resumeIfAny(){
 
 /* ---------- simulacro ---------- */
 $('#start').onclick=async()=>{
-  $('#cErr').textContent=''; const c=S.cfg; let pool=S.bank;
-  if(c.src==='new'){ const added=await genQuestions(Math.max(MIN_Q,c.n)); if(!added.length) return; pool=added; }
-  else if(S.bank.length<c.n){ const need=Math.max(10,c.n-S.bank.length); const ok=await ask('Faltan preguntas',`El banco tiene ${S.bank.length} y pediste ${c.n}. Se generarán ${need} nuevas antes de empezar.`,'Generar y empezar'); if(!ok) return; await genQuestions(need); pool=S.bank; }
-  if(pool.length<MIN_Q && c.src!=='new'){ $('#cErr').textContent=`Se necesitan al menos ${MIN_Q} preguntas en el banco.`; return; }
-  if(pool.length<c.n){ const go=await ask('Menos preguntas de las pedidas',`Hay ${pool.length} preguntas válidas disponibles (las que no se apoyaban en el material se descartaron). ¿Empezar con ${pool.length}?`,'Empezar','Cancelar'); if(!go) return; }
+  $('#cErr').textContent=''; const c=S.cfg;
+  const want = c.n==='all' ? S.bank.length : c.n;
+  if(c.n!=='all' && S.bank.length<want && (S.mat.chars||0)>=200){
+    const need=Math.ceil((want-S.bank.length)/10)*10;
+    const ok=await ask('Faltan preguntas en el banco',`El banco tiene ${S.bank.length} y el simulacro usa ${want}. Se generarán ${need} nuevas antes de empezar.`,'Generar y empezar');
+    if(!ok) return; await genQuestions(need);
+  }
+  let pool = c.type==='all' ? S.bank : S.bank.filter(q=>tipoOf(q)===c.type);
+  if(!pool.length){ $('#cErr').textContent = S.bank.length ? 'No hay preguntas de ese tipo en el banco.' : 'El banco está vacío.'; return; }
+  const n = c.n==='all' ? pool.length : Math.min(c.n,pool.length);
+  if(c.n!=='all' && pool.length<c.n){ const go=await ask('Menos preguntas de las pedidas',`Hay ${pool.length} preguntas disponibles${c.type!=='all'?' de ese tipo':''}. ¿Empezar con ${pool.length}?`,'Empezar','Cancelar'); if(!go) return; }
   const seen={}; S.atts.filter(a=>a.mat===S.mat.id).forEach(a=>(a.qids||[]).forEach(q=>seen[q]=(seen[q]||0)+1));
-  const items=Engine.buildAttempt(pool, c.n, seen);
+  const items=Engine.buildAttempt(pool, n, seen);
+  c.mode = c.inst ? 'estudio' : 'examen';
   S.ex={ items, ans:new Array(items.length).fill(null), flag:new Set(), i:0, mode:c.mode, pen:$('#cPen').checked, t0:Date.now(), limit:c.time? Math.round(c.time*60*items.length):0, done:false, locked:new Set() };
-  $('#exTitle').textContent=S.mat.title; $('#exSub').textContent=`${items.length} preguntas · ${c.mode==='estudio'?'Estudio guiado':'Modo examen'}${S.ex.pen?' · con descuento':''}`;
+  $('#exTitle').textContent=S.mat.title; $('#exSub').textContent=`${items.length} preguntas · ${c.mode==='estudio'?'Corrección inmediata':'Modo examen'}${S.ex.pen?' · con descuento':''}`;
   show('vExam'); renderQ(); tick(); clearInterval(S.timer); S.timer=setInterval(tick,1000);
 };
 function tick(){ const e=S.ex; if(!e||e.done) return; const el=(Date.now()-e.t0)/1000;
@@ -1013,27 +1408,30 @@ function tick(){ const e=S.ex; if(!e||e.done) return; const el=(Date.now()-e.t0)
   else $('#timer').textContent=fmtDur(el); }
 function renderQ(){
   const e=S.ex, q=e.items[e.i], a=e.ans[e.i], locked=e.mode==='estudio'&&e.locked.has(e.i);
-  $('#qNum').textContent=`Pregunta ${e.i+1} de ${e.items.length}`; $('#qTema').textContent=q.tema||'General';
+  $('#qNum').textContent=`Pregunta ${e.i+1} de ${e.items.length}`; $('#qTema').textContent=(q.tema||'General')+' · '+(TIPOS[tipoOf(q)]||'');
   $('#qStem').textContent=q.enunciado;
   $('#qOpts').innerHTML=q.alternativas.map((o,k)=>{ let cls=a===k?'sel':''; if(locked){ cls = k===q.correcta?'ok':(a===k?'bad':''); }
-    return `<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''} aria-pressed="${a===k}"><span class="l">${L[k]}</span><span>${esc(o)}</span></button>`; }).join('');
-  $('#qFb').innerHTML = locked ? `<div class="feedback" style="border-color:${a===q.correcta?'var(--ok)':'var(--bad)'}"><b>${a===q.correcta?'Correcto':'Incorrecto — la respuesta es '+L[q.correcta]}</b>${esc(q.explicacion)}${q.cita?`<div class="quote">“${esc(q.cita)}”</div>`:''}</div>` : '';
+    const mk = locked ? (k===q.correcta ? '<span class="mk ok" aria-label="Correcta">✓</span>' : (a===k ? '<span class="mk bad" aria-label="Incorrecta">✗</span>' : '<span></span>')) : '<span></span>';
+    return `<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''} aria-pressed="${a===k}"><span class="l">${L[k]}</span><span>${esc(o)}</span>${mk}</button>`; }).join('');
+  $('#qFb').innerHTML = locked ? `<div class="feedback" style="border-color:${a===q.correcta?'var(--ok)':'var(--bad)'}"><b style="color:${a===q.correcta?'var(--ok)':'var(--bad)'}">${a===q.correcta?'✓ ¡Correcto!':'✗ Incorrecto — la respuesta correcta es la '+L[q.correcta]}</b>${esc(q.explicacion)}${q.cita?`<div class="quote">“${esc(q.cita)}”</div>`:''}</div>` : '';
   $('#flag').textContent=e.flag.has(e.i)?'★ Marcada':'Marcar para revisar';
   $('#prev').disabled=e.i===0; $('#next').textContent=e.i===e.items.length-1?'Entregar ✓':'Siguiente →';
-  $('#grid').innerHTML=e.items.map((_,k)=>`<button class="${e.ans[k]!=null?'ans':''} ${k===e.i?'cur':''} ${e.flag.has(k)?'flag':''}" data-k="${k}" aria-label="Pregunta ${k+1}">${k+1}</button>`).join('');
+  $('#grid').innerHTML=e.items.map((it,k)=>{ const st = e.ans[k]==null ? '' : (e.mode==='estudio' ? (e.ans[k]===it.correcta?'okc':'badc') : 'ans'); return `<button class="${st} ${k===e.i?'cur':''} ${e.flag.has(k)?'flag':''}" data-k="${k}" aria-label="Pregunta ${k+1}">${k+1}</button>`; }).join('');
+  $('#lgAns').classList.toggle('hidden',e.mode==='estudio'); $('#lgOk').classList.toggle('hidden',e.mode!=='estudio'); $('#lgBad').classList.toggle('hidden',e.mode!=='estudio');
+  if(e.mode==='estudio'){ const okN=e.items.filter((it,k)=>e.ans[k]===it.correcta).length, badN=e.ans.filter((x,k)=>x!=null&&x!==e.items[k].correcta).length; $('#liveScore').textContent=`✓ ${okN}   ✗ ${badN}`; $('#liveScore').classList.remove('hidden'); } else $('#liveScore').classList.add('hidden');
   const nAns=e.ans.filter(x=>x!=null).length; $('#exBar').style.width=(nAns/e.items.length*100)+'%';
   saveExam();
-  $('#exSub').textContent=`${nAns} de ${e.items.length} respondidas · ${e.mode==='estudio'?'Estudio guiado':'Modo examen'}${e.pen?' · con descuento':''}`;
+  $('#exSub').textContent=`${nAns} de ${e.items.length} respondidas · ${e.mode==='estudio'?'Corrección inmediata':'Modo examen'}${e.pen?' · con descuento':''}`;
 }
 $('#qOpts').onclick=e=>{ const b=e.target.closest('.opt'); if(!b||b.disabled) return; choose(+b.dataset.k); };
-function choose(k){ const e=S.ex; if(e.mode==='estudio'&&e.locked.has(e.i)) return; e.ans[e.i]=e.ans[e.i]===k&&e.mode!=='estudio'?null:k; if(e.mode==='estudio') e.locked.add(e.i); renderQ(); }
+function choose(k){ const e=S.ex; if(k>=e.items[e.i].alternativas.length) return; if(e.mode==='estudio'&&e.locked.has(e.i)) return; e.ans[e.i]=e.ans[e.i]===k&&e.mode!=='estudio'?null:k; if(e.mode==='estudio') e.locked.add(e.i); renderQ(); }
 $('#grid').onclick=e=>{ const b=e.target.closest('button'); if(b){ S.ex.i=+b.dataset.k; renderQ(); window.scrollTo({top:0}); } };
 $('#prev').onclick=()=>{ if(S.ex.i>0){ S.ex.i--; renderQ(); } };
 $('#next').onclick=()=>{ if(S.ex.i<S.ex.items.length-1){ S.ex.i++; renderQ(); window.scrollTo({top:0}); } else finish(false); };
 $('#flag').onclick=()=>{ const f=S.ex.flag; f.has(S.ex.i)?f.delete(S.ex.i):f.add(S.ex.i); renderQ(); };
 $('#finish').onclick=()=>finish(false);
 document.addEventListener('keydown',e=>{ if($('#vExam').classList.contains('hidden')||!S.ex||S.ex.done||!$('#dlg').classList.contains('hidden')) return; if(e.target.matches('input,textarea')) return;
-  const k=e.key.toUpperCase(); const idx='ABCDE'.indexOf(k)>=0?'ABCDE'.indexOf(k):'12345'.indexOf(e.key);
+  const k=e.key.toUpperCase(); const idx='ABCDEF'.indexOf(k)>=0?'ABCDEF'.indexOf(k):'123456'.indexOf(e.key);
   if(idx>=0&&k.length===1){ choose(idx); } else if(e.key==='ArrowRight') $('#next').click(); else if(e.key==='ArrowLeft') $('#prev').click(); else if(k==='M') $('#flag').click(); });
 
 async function finish(auto){
@@ -1056,7 +1454,7 @@ function showResults(att,g,auto){
   $('#rTemas').innerHTML=Object.entries(g.temas).sort((a,b)=>a[1].ok/a[1].total-b[1].ok/b[1].total).map(([t,v])=>{ const p=Math.round(v.ok/v.total*100); return `<div class="trow"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t)}</span><span class="small" style="text-align:right;font-weight:700">${esc(v.ok)}/${esc(v.total)}</span><div class="bar"><i style="width:${p}%;background:${p>=70?'var(--ok)':p>=50?'var(--blue)':'var(--bad)'}"></i></div></div>`; }).join('');
   let filt='all'; const draw=()=>{ $('#rev').innerHTML=e.items.map((q,i)=>({q,i,a:e.ans[i]})).filter(x=>filt==='all'||(filt==='bad'&&x.a!=null&&x.a!==x.q.correcta)||(filt==='blank'&&x.a==null)).map(({q,i,a})=>{
     const st=a==null?'En blanco':a===q.correcta?'Correcta':'Incorrecta', col=a==null?'var(--mute)':a===q.correcta?'var(--ok)':'var(--bad)';
-    return `<div class="card"><div class="qhead"><span class="qnum">Pregunta ${i+1}</span><span class="pill">${esc(q.tema)}</span><span class="pill" style="color:${col}">${st}</span></div><p style="white-space:pre-line;font-weight:500">${esc(q.enunciado)}</p>
+    return `<div class="card"><div class="qhead"><span class="qnum">Pregunta ${i+1}</span><span class="pill">${esc(q.tema)}</span><span class="pill">${esc(TIPOS[tipoOf(q)]||'')}</span><span class="pill" style="color:${col}">${a==null?'':a===q.correcta?'✓ ':'✗ '}${st}</span></div><p style="white-space:pre-line;font-weight:500">${esc(q.enunciado)}</p>
       ${q.alternativas.map((o,k)=>`<div class="ra ${k===q.correcta?'ok':k===a?'bad':''}"><span class="l">${L[k]}</span><span>${esc(o)}</span></div>`).join('')}
       <div class="feedback"><b>Por qué</b>${esc(q.explicacion||'—')}${q.cita?`<div class="quote">“${esc(q.cita)}”</div>`:''}</div></div>`; }).join('') || '<div class="empty">No hay preguntas en este filtro.</div>'; };
   seg($('#rFilter'),[['all','Todas'],['bad','Incorrectas'],['blank','En blanco']],'all',v=>{ filt=v; draw(); }); draw();
@@ -1085,6 +1483,7 @@ $('#installBtn').onclick=doInstall; $('#installBtn2').onclick=doInstall;
 (function(){ const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App; if(!App||!App.addListener) return;
   App.addListener('backButton', async ()=>{
     if(!$('#dlg').classList.contains('hidden')){ $('#dlgNo').classList.contains('hidden') ? $('#dlgYes').click() : $('#dlgNo').click(); return; }
+    { const open=MODALS.find(id=>!$('#'+id).classList.contains('hidden')); if(open){ closeM(open); return; } }
     if(!$('#busy').classList.contains('hidden')) return;
     if(!$('#vExam').classList.contains('hidden')){ if(await ask('Salir del simulacro','Tu avance queda guardado y podrás continuarlo al volver a entrar.','Salir','Seguir')){ saveExam(); clearInterval(S.timer); S.ex=null; show('vMat'); renderBank(); } return; }
     if(!$('#vMat').classList.contains('hidden')||!$('#vRes').classList.contains('hidden')){ show('vHome'); refresh(); return; }

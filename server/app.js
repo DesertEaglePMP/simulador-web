@@ -99,7 +99,8 @@ const MAX_CHARS = 5000000, PART_CHARS = 1000000;
 app.post('/api/materials', auth, wrap(async (req, res) => {
   const text = String(req.body.text || '');
   const total = +req.body.total || text.length;
-  if (total < 200) throw fail('El material es demasiado corto para un examen exigente (mínimo 200 caracteres).');
+  const empty = req.body.empty === true; // banco solo para cuestionarios importados
+  if (!empty && total < 200) throw fail('El material es demasiado corto para un examen exigente (mínimo 200 caracteres).');
   if (total > MAX_CHARS) throw fail('El material supera 5 millones de caracteres. Divídelo en varios materiales.', 413);
   if (text.length > PART_CHARS + 10) throw fail('Parte demasiado grande.', 413);
   const id = Engine.uid(), title = String(req.body.title || 'Material sin título').slice(0, 140);
@@ -141,15 +142,46 @@ app.post('/api/materials/:id/generate', auth, wrap(async (req, res) => {
   const n = Math.max(1, Math.min(maxBatch, +req.body.n || ai.profile().batch));
   const k = Math.max(0, +req.body.k || 0), of = Math.max(1, +req.body.of || 1);
   const focus = String(req.body.focus || '').slice(0, 300);
+  // "from": generar solo con el material agregado después (posición en caracteres)
+  const from = Math.max(0, Math.min(+req.body.from || 0, m.text.length));
+  const source = m.text.length - from >= 200 ? m.text.slice(from) : m.text;
+  if (source.length < 200) throw fail('Este banco no tiene material de estudio. Usa "Agregar material" para que la IA pueda generar preguntas.', 400);
   const existing = (await db.all('SELECT data FROM questions WHERE material_id=?', [m.id])).map(r => JSON.parse(r.data).enunciado);
   const avoid = existing.concat(Array.isArray(req.body.avoid) ? req.body.avoid.map(String).slice(-60) : []);
-  const text = await ai.generate(profile => Engine.buildPrompt({ title: m.title, n: Math.min(n, profile.batch), slice: Engine.sliceFor(m.text, k, of, profile), avoid, focus }));
+  const text = await ai.generate(profile => Engine.buildPrompt({ title: m.title, n: Math.min(n, profile.batch), slice: Engine.sliceFor(source, k, of, profile), avoid, focus }));
   let raw; try { raw = Engine.extractJson(text); } catch (e) { throw fail('La IA devolvió un formato inválido; se reintentará.', 502); }
   const stats = {};
   const qs = Engine.validate(raw, avoid, m.text, stats);
   const now = Date.now();
   for (let i = 0; i < qs.length; i++) await db.run('INSERT INTO questions(id,material_id,user_id,data,created) VALUES(?,?,?,?,?)', [qs[i].id, m.id, req.user.id, JSON.stringify(qs[i]), now + i]);
   res.json({ questions: qs, stats });
+}));
+
+/* ---------- importar preguntas hechas con otra herramienta ---------- */
+app.post('/api/materials/:id/import', auth, wrap(async (req, res) => {
+  const m = await ownMat(req);
+  const list = Array.isArray(req.body.questions) ? req.body.questions.slice(0, 1000) : [];
+  const existing = (await db.all('SELECT data FROM questions WHERE material_id=?', [m.id])).map(r => JSON.parse(r.data).enunciado);
+  const stats = {};
+  const qs = Engine.validateImported(list, existing, stats);
+  const now = Date.now();
+  for (let i = 0; i < qs.length; i++) await db.run('INSERT INTO questions(id,material_id,user_id,data,created) VALUES(?,?,?,?,?)', [qs[i].id, m.id, req.user.id, JSON.stringify(qs[i]), now + i]);
+  res.json({ questions: qs, stats });
+}));
+// borrar una pregunta del banco
+app.delete('/api/materials/:id/questions/:qid', auth, wrap(async (req, res) => {
+  const m = await ownMat(req);
+  await db.run('DELETE FROM questions WHERE id=? AND material_id=? AND user_id=?', [req.params.qid, m.id, req.user.id]);
+  res.json({ ok: true });
+}));
+// ordenar con IA un cuestionario en texto libre (no crea preguntas: solo las estructura)
+app.post('/api/structure', auth, wrap(async (req, res) => {
+  if (!ai.ready()) throw fail('El servidor no tiene IA configurada.', 503);
+  const text = String(req.body.text || '').slice(0, 60000);
+  if (text.trim().length < 20) throw fail('No hay texto para ordenar.');
+  const out = await ai.generate(() => Engine.buildStructurePrompt(text));
+  let raw; try { raw = Engine.extractJson(out); } catch (e) { throw fail('La IA devolvió un formato inválido. Intenta de nuevo.', 502); }
+  res.json({ questions: (raw && (raw.preguntas || raw.questions)) || (Array.isArray(raw) ? raw : []) });
 }));
 
 /* ---------- lectura con IA de páginas escaneadas / imágenes ---------- */

@@ -6,7 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const BATCH = 10;                          // preguntas por llamada (por defecto)
   const DEFAULT_PROFILE = { batch: 10, sliceChars: 45000, fullLimit: 90000, conc: 2 };
-  const LETTERS = 'ABCDE';
+  const LETTERS = 'ABCDEF';
 
   function norm(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -64,12 +64,20 @@ ${focus ? `- Enfoque pedido por el estudiante: ${focus}\n` : ''}
   · "Es anulable, y no admite confirmación alguna"
   · "Es nulo, y solo puede confirmarse de forma tácita"
 
-4. EXPLICACIÓN Y CITA
+4. FORMATOS (mézclalos obligatoriamente en esta tanda)
+- "caso": caso práctico o análisis con 5 alternativas de texto, como arriba.
+- "completar": el enunciado reproduce una definición o un pasaje del material con 2 o 3 espacios en blanco marcados "______ (I)", "______ (II)", "______ (III)". Cada alternativa da la combinación completa con el formato "I. término – II. término – III. término"; los distractores cambian uno o dos términos por otros conceptos reales del material.
+- "verdadero-falso": el enunciado pide determinar la verdad (V) o falsedad (F) de 4 o 5 afirmaciones numeradas I., II., III., IV., V., cada una en su propia línea (separa cada afirmación con un salto de línea). Cada afirmación es un matiz fino del material (un plazo, un sujeto, una excepción alterada). Las alternativas son secuencias en el mismo orden, por ejemplo "V F V V"; los distractores difieren de la correcta en una o dos posiciones.
+- Distribución en esta tanda de ${n}: al menos ${Math.max(1, Math.round(n * 0.2))} de "completar", al menos ${Math.max(1, Math.round(n * 0.2))} de "verdadero-falso" y el resto de "caso".
+
+5. EXPLICACIÓN Y CITA
 - "explicacion": por qué la correcta lo es y por qué falla cada distractor, máximo 110 palabras. NUNCA menciones letras ni posiciones ("la A", "la opción C", "la primera"): las alternativas se barajan. Refiérete a su contenido, por ejemplo: la que dice "solo de forma expresa" falla porque…
 - "cita": copia LITERAL, palabra por palabra, de 10 a 40 palabras del MATERIAL que sustentan la respuesta correcta. Debe aparecer tal cual en el material.
 - "tema": subtema en 2 a 5 palabras.
+- "tipo": "caso", "completar" o "verdadero-falso".
+- En "verdadero-falso", la explicación indica por qué cada afirmación es V o F.
 
-5. CONTROL FINAL (hazlo antes de responder)
+6. CONTROL FINAL (hazlo antes de responder)
 - Comprueba que cada correcta se deduce de la cita, que ningún distractor también sea defendible y que no hay pistas de longitud.
 ${avoidList ? `\nNO repitas ni reformules estas preguntas que el estudiante ya tiene:\n${avoidList}\n` : ''}
 FORMATO: responde SOLO con JSON válido, sin texto adicional ni bloques de código:
@@ -139,9 +147,11 @@ ${slice.text}
       if (!stem || stem.length < 25 || opts.length !== 5 || !(c >= 0 && c <= 4) || opts.some(o => !o)) { st.malformed++; continue; }
       if (new Set(opts.map(norm)).size !== 5) { st.malformed++; continue; }
       if (opts.some(o => /^(todas|ninguna)\s+(las|de las)\s+anteriores|^[a-e]\s+y\s+[a-e]\b/i.test(o))) { st.malformed++; continue; }
+      const tipoN = norm(q.tipo || '');
+      const isVF = /verdadero|falso/.test(tipoN) || opts.every(o => /^[VF](\s*[-–,]?\s*[VF]){2,}$/i.test(o.trim()));
       // pista de longitud: la correcta mucho más larga que todas las demás
       const lens = opts.map(o => o.length), others = lens.filter((_, i) => i !== c);
-      if (lens[c] > Math.max(...others) * 1.45 && lens[c] - Math.max(...others) > 25) { st.lengthCue++; continue; }
+      if (!isVF && lens[c] > Math.max(...others) * 1.45 && lens[c] - Math.max(...others) > 25) { st.lengthCue++; continue; }
       const cita = String(q.cita || '').trim().replace(/^["“«]|["”»]$/g, '');
       if (mNorm && !grounded(cita, mNorm, mWords)) { st.ungrounded++; continue; }
       const key = norm(stem);
@@ -152,10 +162,128 @@ ${slice.text}
         id: uid(), enunciado: stem, alternativas: opts, correcta: c,
         explicacion: fixLetterRefs(String(q.explicacion || '').trim(), opts),
         cita, tema: String(q.tema || 'General').trim().slice(0, 60) || 'General',
-        tipo: String(q.tipo || '').trim().slice(0, 60)
+        tipo: isVF ? 'verdadero-falso' : /complet/.test(tipoN) ? 'completar' : (String(q.tipo || 'caso').trim().slice(0, 40) || 'caso'),
+        origen: 'ia'
       });
     }
     return out;
+  }
+
+  /* ---------- Cuestionarios importados (Word, PDF, Excel, CSV, JSON, texto) ---------- */
+  // Las importadas admiten de 2 a 6 alternativas y no exigen cita del material.
+  function letterIndex(v, opts) {
+    if (v == null) return -1;
+    if (typeof v === 'number') return v >= 0 && v < opts.length ? v : (v >= 1 && v <= opts.length ? v - 1 : -1);
+    const t = String(v).trim();
+    const m = t.match(/^\(?([A-Fa-f])\)?[\.\)]?$/) || t.match(/^(?:alternativa|opci[oó]n|letra|respuesta)?\s*\(?([A-Fa-f])\)?[\.\)]?\s*$/i);
+    if (m) { const k = LETTERS.indexOf(m[1].toUpperCase()); return k < opts.length ? k : -1; }
+    if (/^\d+$/.test(t)) { const k = +t; return k >= 1 && k <= opts.length ? k - 1 : -1; }
+    const tn = norm(t.replace(/^\(?[A-Fa-f][\)\.\-:]\s+/, ''));
+    const k = opts.findIndex(o => norm(o) === tn);
+    if (k >= 0) return k;
+    if (/^(v|verdadero|true)$/i.test(t)) return opts.findIndex(o => /^verdadero$|^v$/i.test(o.trim()));
+    if (/^(f|falso|false)$/i.test(t)) return opts.findIndex(o => /^falso$|^f$/i.test(o.trim()));
+    return -1;
+  }
+  function validateImported(list, existingStems, stats) {
+    const st = stats || {}; st.ok = 0; st.noAnswer = 0; st.bad = 0;
+    const seen = new Set((existingStems || []).map(norm));
+    const out = [];
+    for (const q of (Array.isArray(list) ? list : (list && (list.preguntas || list.questions)) || [])) {
+      if (!q) { st.bad++; continue; }
+      const stem = String(q.enunciado || q.pregunta || q.question || '').trim();
+      let opts = (q.alternativas || q.opciones || q.options || []).map(o => String(o == null ? '' : o).replace(/^\s*\(?[A-Fa-f][\)\.\-:]\s+/, '').trim()).filter(Boolean);
+      if (!stem || opts.length < 2 || opts.length > 6) { st.bad++; continue; }
+      const c = letterIndex(q.correcta != null ? q.correcta : (q.respuesta != null ? q.respuesta : q.answer), opts);
+      if (c < 0) { st.noAnswer++; continue; }
+      const key = norm(stem) + '|' + norm(opts.join('|'));
+      if (seen.has(key) || seen.has(norm(stem))) { st.bad++; continue; }
+      seen.add(key);
+      st.ok++;
+      out.push({ id: uid(), enunciado: stem.slice(0, 4000), alternativas: opts.map(o => o.slice(0, 1000)), correcta: c,
+        explicacion: fixLetterRefs(String(q.explicacion || q.justificacion || q.explanation || '').trim().slice(0, 3000), opts),
+        cita: String(q.cita || '').trim().slice(0, 600), tema: String(q.tema || q.topic || 'Importadas').trim().slice(0, 60) || 'Importadas',
+        tipo: opts.length === 2 && opts.every(o => /^(verdadero|falso|v|f)$/i.test(o)) ? 'verdadero-falso' : String(q.tipo || 'importada').slice(0, 40), origen: 'importada' });
+    }
+    return out;
+  }
+
+  /* Lee cuestionarios escritos en texto libre: "1. Pregunta… a) … b) … Respuesta: c", opciones marcadas con *, (x) o ✓,
+     o una clave al final ("1-c, 2-a" / "1. C"). */
+  function parseQuestionnaireText(text) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n');
+    const qs = []; let cur = null, mode = 'stem', inKey = false; const key = {};
+    const qRe = /^\s*(?:pregunta\s*(?:n[°ºo]\.?\s*)?)?(\d{1,3})\s*[\.\)\-:–]\s*(.+)$/i;
+    const oRe = /^\s*([\*✓✔]\s*)?\(?([a-fA-F])\s*[\)\.\-:–]\s*(.+)$/;
+    const aRe = /^\s*(?:respuesta|rpta|rspta|clave|correcta|soluci[oó]n|answer)(?:\s+correcta)?\s*[:\.\-=]\s*\(?([a-fA-F]|verdadero|falso|v|f)\b\)?(.*)$/i;
+    const eRe = /^\s*(?:explicaci[oó]n|justificaci[oó]n|fundamento|sustento|comentario)\s*[:\.\-]\s*(.*)$/i;
+    const keyHdr = /^\s*(clave(s)? de respuestas?|respuestas|solucionario|hoja de respuestas|clave)\s*:?\s*$/i;
+    const push = () => { if (cur && cur.enunciado) qs.push(cur); cur = null; };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (keyHdr.test(line)) { push(); inKey = true; continue; }
+      if (inKey) { let m, any = false; const re = /(\d{1,3})\s*[\.\-\)=:]\s*\(?([a-fA-F]|V|F)\b/g; while ((m = re.exec(line))) { key[+m[1]] = m[2]; any = true; } if (any) continue; inKey = false; }
+      let m;
+      if ((m = line.match(aRe)) && cur) { cur.correcta = m[1]; const rest = m[2].replace(/^[\s\)\.\-:]+/, '').trim(); if (rest && !cur.explicacion) cur.explicacion = rest; mode = 'after'; continue; }
+      if ((m = line.match(eRe)) && cur) { cur.explicacion = m[1]; mode = 'expl'; continue; }
+      if ((m = line.match(oRe)) && cur && (mode === 'stem' || mode === 'opts') && LETTERS.indexOf(m[2].toUpperCase()) === cur.alternativas.length) {
+        let txt = m[3].trim(); let mark = !!m[1];
+        if (/\s*(\(x\)|\[x\]|✓|✔|\(correcta\)|\*)\s*$/i.test(txt)) { mark = true; txt = txt.replace(/\s*(\(x\)|\[x\]|✓|✔|\(correcta\)|\*)\s*$/i, ''); }
+        if (mark) cur.correcta = cur.alternativas.length;
+        cur.alternativas.push(txt); mode = 'opts'; continue;
+      }
+      if ((m = line.match(qRe)) && (!cur || mode !== 'stem' || cur.alternativas.length || +m[1] === cur.num + 1)) { push(); cur = { num: +m[1], enunciado: m[2].trim(), alternativas: [] }; mode = 'stem'; continue; }
+      if (!cur) continue;
+      if (mode === 'stem') cur.enunciado += '\n' + line;
+      else if (mode === 'opts') cur.alternativas[cur.alternativas.length - 1] += ' ' + line;
+      else if (mode === 'expl') cur.explicacion += ' ' + line;
+    }
+    push();
+    for (const q of qs) {
+      if (q.correcta == null && key[q.num] != null) q.correcta = key[q.num];
+      if (q.alternativas.length === 0 && /verdadero|falso|\(\s*\)\s*$/i.test(q.enunciado)) q.alternativas = ['Verdadero', 'Falso'];
+      if (q.correcta && /^(v|f)$/i.test(q.correcta) && q.alternativas.length === 2 && /verdadero/i.test(q.alternativas[0])) q.correcta = /^v$/i.test(q.correcta) ? 0 : 1;
+    }
+    return qs.filter(q => q.alternativas.length >= 2);
+  }
+
+  /* Filas de Excel/CSV → preguntas. Detecta encabezados (Pregunta, A…F, Correcta, Explicación, Tema). */
+  function parseRows(rows) {
+    rows = (rows || []).map(r => (r || []).map(c => (c == null ? '' : String(c)).trim())).filter(r => r.some(Boolean));
+    if (!rows.length) return [];
+    const h = rows[0].map(norm);
+    const find = re => h.findIndex(x => re.test(x));
+    let iq = find(/^(pregunta|enunciado|question|item|reactivo)/);
+    const optIdx = [];
+    for (const L of 'abcdef') { const k = h.findIndex(x => x === L || new RegExp('^(opcion|alternativa|option|respuesta|alt)\\s*' + L + '$').test(x)); if (k >= 0) optIdx.push(k); }
+    let ic = find(/^(correcta|respuesta correcta|clave|answer|correct|rpta|respuesta)$/);
+    const ie = find(/^(explicacion|justificacion|fundamento|explanation|retroalimentacion)/), it = find(/^(tema|topic|unidad|capitulo)/);
+    let body = rows.slice(1);
+    if (iq < 0 || optIdx.length < 2 || ic < 0) {
+      // sin encabezados reconocibles: Pregunta, A, B, C, D, (E), Correcta
+      body = rows; iq = 0; ic = -1; optIdx.length = 0;
+    }
+    return body.map(r => {
+      let opts, corr;
+      if (ic >= 0) { opts = optIdx.map(k => r[k]).filter(Boolean); corr = r[ic]; }
+      else { const cells = r.slice(1).filter(Boolean); corr = cells.pop(); opts = cells; }
+      return { enunciado: r[iq], alternativas: opts, correcta: corr, explicacion: ie >= 0 ? r[ie] : '', tema: it >= 0 ? r[it] : '' };
+    });
+  }
+
+  function buildStructurePrompt(text) {
+    return `Convierte el siguiente cuestionario a JSON. NO inventes preguntas, NO cambies el contenido, NO corrijas respuestas: solo estructura lo que está escrito.
+- Copia cada enunciado y sus alternativas tal cual (sin las letras iniciales).
+- "correcta": índice (0 a 5) de la alternativa correcta según el propio texto (respuesta indicada, opción marcada o clave de respuestas). Si el texto no indica la respuesta, usa null.
+- Si una pregunta es de verdadero/falso simple, usa alternativas ["Verdadero","Falso"].
+- Incluye "explicacion" solo si el texto la trae.
+Responde SOLO con JSON: {"preguntas":[{"enunciado":"...","alternativas":["...","..."],"correcta":0,"explicacion":"","tema":""}]}
+
+CUESTIONARIO:
+<<<
+${text}
+>>>`;
   }
 
   function rnd(n) {
@@ -208,12 +336,15 @@ ${slice.text}
     while (positions.length < chosen.length) positions = positions.concat(shuffle([0, 1, 2, 3, 4]));
     positions = shuffle(positions.slice(0, chosen.length));
     return chosen.map((q, i) => {
-      const target = positions[i];
+      const count = q.alternativas.length;
+      const keepOrder = q.tipo === 'verdadero-falso' && count === 2; // Verdadero / Falso siempre en ese orden
+      const target = keepOrder ? q.correcta : count === 5 ? positions[i] : rnd(count);
       const wrong = shuffle(q.alternativas.filter((_, k) => k !== q.correcta));
       const opts = []; let w = 0;
-      for (let k = 0; k < 5; k++) opts.push(k === target ? q.alternativas[q.correcta] : wrong[w++]);
+      if (keepOrder) opts.push(...q.alternativas);
+      else for (let k = 0; k < count; k++) opts.push(k === target ? q.alternativas[q.correcta] : wrong[w++]);
       return { qid: q.id, enunciado: q.enunciado, alternativas: opts, correcta: target,
-        explicacion: q.explicacion, cita: q.cita, tema: q.tema, tipo: q.tipo };
+        explicacion: q.explicacion, cita: q.cita, tema: q.tema, tipo: q.tipo, origen: q.origen };
     });
   }
 
@@ -231,5 +362,5 @@ ${slice.text}
       nota: total ? Math.round(pts * 200 / total) / 10 : 0, temas };
   }
 
-  return { BATCH, DEFAULT_PROFILE, sliceFor, buildPrompt, extractJson, validate, grounded, fixLetterRefs, orchestrate, shuffle, buildAttempt, grade, norm, uid };
+  return { LETTERS, validateImported, parseQuestionnaireText, parseRows, buildStructurePrompt, letterIndex, BATCH, DEFAULT_PROFILE, sliceFor, buildPrompt, extractJson, validate, grounded, fixLetterRefs, orchestrate, shuffle, buildAttempt, grade, norm, uid };
 });
