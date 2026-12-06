@@ -148,10 +148,16 @@ app.post('/api/materials/:id/generate', auth, wrap(async (req, res) => {
   if (source.length < 200) throw fail('Este banco no tiene material de estudio. Usa "Agregar material" para que la IA pueda generar preguntas.', 400);
   const existing = (await db.all('SELECT data FROM questions WHERE material_id=?', [m.id])).map(r => JSON.parse(r.data).enunciado);
   const avoid = existing.concat(Array.isArray(req.body.avoid) ? req.body.avoid.map(String).slice(-60) : []);
-  const text = await ai.generate(profile => Engine.buildPrompt({ title: m.title, n: Math.min(n, profile.batch), slice: Engine.sliceFor(source, k, of, profile), avoid, focus }));
+  let used = null;
+  const text = await ai.generate(profile => { used = Engine.sliceFor(source, k, of, profile); return Engine.buildPrompt({ title: m.title, n: Math.min(n, profile.batch), slice: used, avoid, focus }); });
   let raw; try { raw = Engine.extractJson(text); } catch (e) { throw fail('La IA devolvió un formato inválido; se reintentará.', 502); }
   const stats = {};
-  const qs = Engine.validate(raw, avoid, m.text, stats);
+  let qs = Engine.validate(raw, avoid, m.text, stats);
+  // segunda pasada: un revisor comprueba cada pregunta contra el mismo fragmento y la corrige o la descarta
+  if (qs.length && req.body.review !== false && process.env.REVIEW !== '0') {
+    try { qs = Engine.applyReview(qs, Engine.extractJson(await ai.generate(() => Engine.buildReviewPrompt(qs, used.text))), stats); }
+    catch (e) { stats.reviewError = e.message; }
+  }
   const now = Date.now();
   for (let i = 0; i < qs.length; i++) await db.run('INSERT INTO questions(id,material_id,user_id,data,created) VALUES(?,?,?,?,?)', [qs[i].id, m.id, req.user.id, JSON.stringify(qs[i]), now + i]);
   res.json({ questions: qs, stats });
@@ -161,12 +167,21 @@ app.post('/api/materials/:id/generate', auth, wrap(async (req, res) => {
 app.post('/api/materials/:id/import', auth, wrap(async (req, res) => {
   const m = await ownMat(req);
   const list = Array.isArray(req.body.questions) ? req.body.questions.slice(0, 1000) : [];
-  const existing = (await db.all('SELECT data FROM questions WHERE material_id=?', [m.id])).map(r => JSON.parse(r.data).enunciado);
+  const existing = (await db.all('SELECT data FROM questions WHERE material_id=?', [m.id])).map(r => JSON.parse(r.data));
   const stats = {};
   const qs = Engine.validateImported(list, existing, stats);
   const now = Date.now();
   for (let i = 0; i < qs.length; i++) await db.run('INSERT INTO questions(id,material_id,user_id,data,created) VALUES(?,?,?,?,?)', [qs[i].id, m.id, req.user.id, JSON.stringify(qs[i]), now + i]);
   res.json({ questions: qs, stats });
+}));
+// corregir una pregunta del banco (enunciado, alternativas, respuesta, explicación, tema)
+app.post('/api/materials/:id/questions/:qid', auth, wrap(async (req, res) => {
+  const m = await ownMat(req);
+  const row = await db.get('SELECT data FROM questions WHERE id=? AND material_id=? AND user_id=?', [req.params.qid, m.id, req.user.id]);
+  if (!row) throw fail('Pregunta no encontrada.', 404);
+  let q; try { q = Engine.validateEdited(Object.assign(JSON.parse(row.data), req.body || {}, { id: req.params.qid })); } catch (e) { throw fail(e.message); }
+  await db.run('UPDATE questions SET data=? WHERE id=? AND user_id=?', [JSON.stringify(q), req.params.qid, req.user.id]);
+  res.json({ question: q });
 }));
 // borrar una pregunta del banco
 app.delete('/api/materials/:id/questions/:qid', auth, wrap(async (req, res) => {
@@ -177,7 +192,7 @@ app.delete('/api/materials/:id/questions/:qid', auth, wrap(async (req, res) => {
 // ordenar con IA un cuestionario en texto libre (no crea preguntas: solo las estructura)
 app.post('/api/structure', auth, wrap(async (req, res) => {
   if (!ai.ready()) throw fail('El servidor no tiene IA configurada.', 503);
-  const text = String(req.body.text || '').slice(0, 60000);
+  const text = String(req.body.text || '').slice(0, 30000);
   if (text.trim().length < 20) throw fail('No hay texto para ordenar.');
   const out = await ai.generate(() => Engine.buildStructurePrompt(text));
   let raw; try { raw = Engine.extractJson(out); } catch (e) { throw fail('La IA devolvió un formato inválido. Intenta de nuevo.', 502); }

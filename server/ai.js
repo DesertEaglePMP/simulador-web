@@ -32,7 +32,7 @@ async function gemini(parts, { json = false, maxTokens = 16000 } = {}) {
   let last = null;
   for (const model of GEMINI_MODELS().filter(usable)) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: json ? 0.85 : 0.1, maxOutputTokens: maxTokens } };
+      const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: json ? 0.6 : 0.1, maxOutputTokens: maxTokens } };
       if (json) body.generationConfig.responseMimeType = 'application/json';
       let r;
       try {
@@ -64,7 +64,7 @@ async function gemini(parts, { json = false, maxTokens = 16000 } = {}) {
 async function groqChat(content, { json = false, maxTokens = 6000, models } = {}) {
   let last = null;
   for (const model of (models || GROQ_MODELS()).filter(usable)) {
-    const body = { model, messages: [{ role: 'user', content }], temperature: json ? 0.8 : 0.1, max_tokens: maxTokens };
+    const body = { model, messages: [{ role: 'user', content }], temperature: json ? 0.6 : 0.1, max_tokens: maxTokens };
     if (json) body.response_format = { type: 'json_object' };
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + GROQ_KEY(), 'content-type': 'application/json' }, body: JSON.stringify(body)
@@ -131,6 +131,10 @@ async function transcribe(wavBuffer) {
 }
 
 function mockAnswer(prompt) {
+  if (/^Eres un revisor experto/.test(String(prompt))) {
+    const qs = JSON.parse(String(prompt).split('PREGUNTAS:\n')[1].split('\n\nMATERIAL:')[0]);
+    return JSON.stringify({ revision: qs.map(q => ({ i: q.i, veredicto: q.i % 7 === 6 ? 'descartar' : 'ok', correcta: q.correcta })) });
+  }
   if (/^Convierte el siguiente cuestionario/.test(String(prompt))) {
     const txt = String(prompt).split('<<<\n')[1].split('\n>>>')[0];
     return JSON.stringify({ preguntas: require('./engine').parseQuestionnaireText(txt).map(q => ({ ...q, correcta: q.correcta == null ? 0 : q.correcta })) });

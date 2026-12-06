@@ -10,8 +10,12 @@ Simulador de exámenes de máxima dificultad, **100 % gratuito**. El estudiante 
 - Tipos de pregunta de alta complejidad: **casos prácticos**, **completar definiciones o textos** (I, II, III) y **verdadero/falso de varios enunciados** en una sola pregunta, todas con 5 alternativas casi idénticas. Se puede filtrar el simulacro por tipo.
 - **Corrección inmediata** opcional: al marcar ves ✓ verde o ✗ roja, cuál era la correcta y la explicación.
 - Modo examen cronometrado, descuento opcional de ¼ por error, nota vigesimal (0–20), rendimiento por tema, revisión con cita literal del material e historial.
-- **Ver banco**: buscar y eliminar preguntas.
-- **Apariencia**: tema claro, oscuro o automático, y 4 colores principales.
+- **Corregir preguntas**: desde el banco, desde la revisión de resultados o en pleno examen (con corrección inmediata) puedes editar el enunciado, las alternativas, la respuesta correcta y la explicación.
+- **Revisión automática por IA**: cada tanda generada pasa por un segundo "revisor" que comprueba cada pregunta contra el material y la corrige o la descarta.
+- **Importación sin pérdidas**: se importan todas las preguntas; las que tienen algún problema (por ejemplo, sin respuesta marcada) se muestran para corregirlas antes de agregarlas. Plantillas oficiales en `public/plantillas/` (Excel y Word).
+- Simulacros de **10, 20, 30, 40, 50, todo el banco u otro número**. Un cuestionario importado usa por defecto **todas** sus preguntas.
+- **Ver banco**: buscar, corregir y eliminar preguntas.
+- **Apariencia**: colores de la presentación Beamer (petróleo) por defecto, tema claro, oscuro o automático, y otros 3 colores.
 - El examen en curso se guarda solo y se puede retomar. Instalable como app (Android, iPhone, PC).
 
 ## Todo gratis: qué necesitas
