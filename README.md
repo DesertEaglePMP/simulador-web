@@ -3,6 +3,7 @@
 Simulador de exámenes de máxima dificultad, **100 % gratuito**. El estudiante sube su material (PDF, Word, PowerPoint, audio, video, imágenes o texto) y la IA redacta preguntas de **5 alternativas casi idénticas**, basadas **exclusivamente** en ese material. Cada intento baraja el orden de las preguntas y el de las alternativas, y reparte la respuesta correcta de forma equilibrada entre A y E.
 
 **Funciones:**
+- **Simuladores por tema**: crea un simulador (por ejemplo, *Derecho de Obligaciones* o *Certificación PMP*) que guarda todos sus cuestionarios, con estadísticas e historial propios y un **simulacro general** que mezcla las preguntas de todos ellos. Los cuestionarios se pueden mover entre simuladores.
 - Registro con correo y contraseña.
 - **Banco de preguntas grande** por material (40 al inicio, ampliable con 10/20/40 más). Cada simulacro toma **20 preguntas al azar** del banco; también puedes elegir 30, 40, 50 o **todo el banco**.
 - **Agregar material** a un banco existente: las preguntas nuevas se generan solo con el material nuevo y se suman al banco.

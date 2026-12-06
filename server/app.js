@@ -89,10 +89,10 @@ app.get('/api/me', auth, (req, res) => res.json({ user: req.user }));
 /* ---------- materiales ---------- */
 async function matOut(m) {
   const c = await db.get('SELECT COUNT(*) AS c FROM questions WHERE material_id=?', [m.id]);
-  return { id: m.id, title: m.title, chars: Number(m.chars), files: JSON.parse(m.files || '[]'), createdAt: Number(m.created), qcount: Number(c.c) };
+  return { id: m.id, title: m.title, chars: Number(m.chars), files: JSON.parse(m.files || '[]'), createdAt: Number(m.created), qcount: Number(c.c), sim: m.sim || null };
 }
 app.get('/api/materials', auth, wrap(async (req, res) => {
-  const rows = await db.all('SELECT id,title,chars,files,created FROM materials WHERE user_id=? ORDER BY created DESC', [req.user.id]);
+  const rows = await db.all('SELECT id,title,chars,files,created,sim FROM materials WHERE user_id=? ORDER BY created DESC', [req.user.id]);
   res.json(await Promise.all(rows.map(matOut)));
 }));
 const MAX_CHARS = 5000000, PART_CHARS = 1000000;
@@ -105,8 +105,9 @@ app.post('/api/materials', auth, wrap(async (req, res) => {
   if (text.length > PART_CHARS + 10) throw fail('Parte demasiado grande.', 413);
   const id = Engine.uid(), title = String(req.body.title || 'Material sin título').slice(0, 140);
   const files = Array.isArray(req.body.files) ? req.body.files.map(String).slice(0, 30) : [];
-  await db.run('INSERT INTO materials(id,user_id,title,chars,files,text,created) VALUES(?,?,?,?,?,?,?)', [id, req.user.id, title, text.length, JSON.stringify(files), text, Date.now()]);
-  res.json(await matOut({ id, title, chars: text.length, files: JSON.stringify(files), created: Date.now() }));
+  const sim = req.body.sim ? await ownSimId(req, req.body.sim) : null;
+  await db.run('INSERT INTO materials(id,user_id,title,chars,files,text,created,sim) VALUES(?,?,?,?,?,?,?,?)', [id, req.user.id, title, text.length, JSON.stringify(files), text, Date.now(), sim]);
+  res.json(await matOut({ id, title, chars: text.length, files: JSON.stringify(files), created: Date.now(), sim }));
 }));
 // las partes siguientes de un material grande (cada petición queda bajo el límite de 4,5 MB de Vercel)
 app.post('/api/materials/:id/append', auth, wrap(async (req, res) => {
@@ -118,10 +119,51 @@ app.post('/api/materials/:id/append', auth, wrap(async (req, res) => {
   res.json(await matOut(Object.assign({}, m, { chars: Number(m.chars) + text.length })));
 }));
 async function ownMat(req, withText) {
-  const m = await db.get(`SELECT id,title,chars,files,created${withText ? ',text' : ''} FROM materials WHERE id=? AND user_id=?`, [req.params.id, req.user.id]);
+  const m = await db.get(`SELECT id,title,chars,files,created,sim${withText ? ',text' : ''} FROM materials WHERE id=? AND user_id=?`, [req.params.id, req.user.id]);
   if (!m) throw fail('Material no encontrado.', 404);
   return m;
 }
+// renombrar un cuestionario o moverlo a otro simulador
+app.post('/api/materials/:id/meta', auth, wrap(async (req, res) => {
+  const m = await ownMat(req);
+  const title = req.body.title != null ? String(req.body.title).trim().slice(0, 140) || m.title : m.title;
+  const sim = req.body.sim === undefined ? (m.sim || null) : (req.body.sim ? await ownSimId(req, req.body.sim) : null);
+  await db.run('UPDATE materials SET title=?, sim=? WHERE id=? AND user_id=?', [title, sim, m.id, req.user.id]);
+  res.json(await matOut(Object.assign({}, m, { title, sim })));
+}));
+
+/* ---------- simuladores: proyectos por tema que agrupan cuestionarios ---------- */
+async function ownSimId(req, id) {
+  const s = await db.get('SELECT id FROM sims WHERE id=? AND user_id=?', [String(id), req.user.id]);
+  if (!s) throw fail('Simulador no encontrado.', 404);
+  return s.id;
+}
+const simOut = s => ({ id: s.id, title: s.title, descr: s.descr || '', createdAt: Number(s.created) });
+app.get('/api/sims', auth, wrap(async (req, res) => {
+  res.json((await db.all('SELECT * FROM sims WHERE user_id=? ORDER BY created DESC', [req.user.id])).map(simOut));
+}));
+app.post('/api/sims', auth, wrap(async (req, res) => {
+  const title = String(req.body.title || '').trim().slice(0, 120);
+  if (!title) throw fail('Escribe el nombre del simulador.');
+  const s = { id: Engine.uid(), title, descr: String(req.body.descr || '').trim().slice(0, 500), created: Date.now() };
+  await db.run('INSERT INTO sims(id,user_id,title,descr,created) VALUES(?,?,?,?,?)', [s.id, req.user.id, s.title, s.descr, s.created]);
+  res.json(simOut(s));
+}));
+app.post('/api/sims/:id', auth, wrap(async (req, res) => {
+  const id = await ownSimId(req, req.params.id);
+  const title = String(req.body.title || '').trim().slice(0, 120);
+  if (!title) throw fail('Escribe el nombre del simulador.');
+  await db.run('UPDATE sims SET title=?, descr=? WHERE id=? AND user_id=?', [title, String(req.body.descr || '').trim().slice(0, 500), id, req.user.id]);
+  res.json(simOut(await db.get('SELECT * FROM sims WHERE id=?', [id])));
+}));
+// eliminar un simulador: sus cuestionarios no se borran, quedan como "sueltos"
+app.delete('/api/sims/:id', auth, wrap(async (req, res) => {
+  const id = await ownSimId(req, req.params.id);
+  await db.run('UPDATE materials SET sim=NULL WHERE sim=? AND user_id=?', [id, req.user.id]);
+  await db.run('DELETE FROM sims WHERE id=? AND user_id=?', [id, req.user.id]);
+  res.json({ ok: true });
+}));
+
 app.delete('/api/materials/:id', auth, wrap(async (req, res) => {
   const m = await ownMat(req);
   await db.run('DELETE FROM questions WHERE material_id=?', [m.id]);

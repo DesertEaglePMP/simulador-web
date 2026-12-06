@@ -175,6 +175,22 @@ textarea{min-height:110px;resize:vertical}
 .bqo{margin:8px 0 0;padding-left:22px;color:var(--mute);font-size:14px;list-style:upper-alpha}.bqo .okt{color:var(--ok);font-weight:600}
 .swatches{display:flex;gap:12px;flex-wrap:wrap}
 .edOpts{display:grid;gap:8px}
+.wrap.grid2{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.card.pulse{box-shadow:0 0 0 4px color-mix(in srgb,var(--act) 45%,transparent);transition:box-shadow .3s}
+.simHead{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}.simHead p{max-width:72ch}
+.sims{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.simCard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;font:inherit;color:inherit}
+.simCard:hover{transform:translateY(-2px);border-color:var(--act)}
+.simCard .st{background:var(--act);color:#fff;padding:10px 14px;font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.simCard .sb{padding:4px 14px 14px;display:grid;gap:6px;background:var(--blockBg);flex:1}
+.simCard .sd{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:20px}
+.simCard .sn{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.simTop{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin:8px 0 18px}
+.simActs{display:flex;gap:8px;flex-wrap:wrap}
+.simStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.simBar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.matSimRow{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.matSimRow label{margin:0}.matSimRow select{width:auto;min-width:220px;min-height:42px;padding:8px 12px}
+@media(max-width:600px){.stats.simStats{grid-template-columns:repeat(2,minmax(0,1fr))}.simBar .btn{width:100%}}
 .edRow{display:grid;grid-template-columns:44px 30px minmax(0,1fr) 40px;gap:8px;align-items:center}
 .edRow input[type=radio]{width:22px;height:22px;accent-color:var(--ok);justify-self:center}
 .edRow b{font-weight:700;color:var(--blue);text-align:center}
@@ -285,7 +301,7 @@ textarea{min-height:110px;resize:vertical}
       <div>
         <p class="pill" id="aiPill">IA lista</p>
         <h1 style="margin-top:12px" id="hello">Tu sala de examen</h1>
-        <p class="muted" style="margin-top:10px;max-width:56ch">Crea un material con tus archivos, genera un banco de preguntas de nivel extremo y simula el examen las veces que quieras.</p>
+        <p class="muted" style="margin-top:10px;max-width:56ch">Organiza tus cuestionarios en simuladores por tema, genera preguntas de nivel extremo con tu material y simula el examen las veces que quieras.</p>
       </div>
       <div class="stats">
         <div class="stat"><b id="sAtt">0</b><span>Intentos</span></div>
@@ -293,12 +309,20 @@ textarea{min-height:110px;resize:vertical}
         <div class="stat"><b id="sBest">–</b><span>Mejor nota</span></div>
       </div>
     </div></section>
+    <div class="wrap" style="padding-top:24px">
+      <div class="card">
+        <h2>Mis simuladores</h2>
+        <div class="simHead"><p class="muted small">Un simulador es un proyecto por tema (por ejemplo, <i>Derecho de Obligaciones</i> o <i>Certificación PMP</i>) que guarda todos sus cuestionarios y te permite dar un simulacro general con todos ellos.</p><button class="btn" id="simCreate">+ Crear simulador</button></div>
+        <div class="sims" id="sims"></div>
+      </div>
+    </div>
     <div class="wrap grid2">
       <div>
-        <div class="card">
-          <h2>Nuevo material de estudio</h2>
+        <div class="card" id="uploadCard">
+          <h2>Nuevo cuestionario con IA</h2>
           <p class="muted small" style="margin:6px 0 16px">Las preguntas se basan exclusivamente en lo que cargues aquí.</p>
-          <div class="field"><label for="mTitle">Nombre del material</label><input id="mTitle" type="text" placeholder="Ej. Derecho Civil — Acto jurídico"></div>
+          <div class="cfg"><div class="field"><label for="mTitle">Nombre del cuestionario</label><input id="mTitle" type="text" placeholder="Ej. Sesión 01 — Acto jurídico"></div>
+            <div class="field"><label for="mSim">Guardar en el simulador</label><select id="mSim"></select></div></div>
           <div class="drop" id="drop" tabindex="0" role="button" aria-label="Seleccionar archivos">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
             <b>Arrastra tus archivos o toca para elegir</b>
@@ -317,7 +341,8 @@ textarea{min-height:110px;resize:vertical}
       </div>
       <div>
         <div class="card">
-          <h2>Mis materiales</h2>
+          <h2>Cuestionarios sueltos</h2>
+          <p class="muted small">Cuestionarios que no están en ningún simulador. Puedes moverlos desde su página.</p>
           <div class="mats" id="mats"></div>
         </div>
         <div class="card" style="margin-top:24px">
@@ -328,11 +353,27 @@ textarea{min-height:110px;resize:vertical}
     </div>
   </main>
 
+  <!-- SIMULADOR -->
+  <main id="vSim" class="hidden"><div class="wrap" style="padding-top:18px;padding-bottom:60px">
+    <button class="back" id="simBack">← Volver al panel</button>
+    <div class="simTop">
+      <div><p class="pill">Simulador</p><h1 id="simTitle" style="margin-top:10px"></h1><p class="muted" id="simDesc" style="margin-top:8px;max-width:70ch"></p></div>
+      <div class="simActs"><button class="btn ghost sm" id="simEdit">Editar</button><button class="btn danger sm" id="simDel">Eliminar</button></div>
+    </div>
+    <div class="stats simStats"><div class="stat"><b id="ssMats">0</b><span>Cuestionarios</span></div><div class="stat"><b id="ssQ">0</b><span>Preguntas</span></div><div class="stat"><b id="ssAvg">–</b><span>Promedio /20</span></div><div class="stat"><b id="ssBest">–</b><span>Mejor nota</span></div></div>
+    <div class="simBar"><button class="btn hl" id="simExam">Simulacro general con todos los cuestionarios</button><button class="btn" id="simNew">+ Nuevo cuestionario con IA</button><button class="btn ghost" id="simImport">Importar cuestionario</button></div>
+    <div class="grid2" style="padding-top:20px">
+      <div class="card"><h2>Cuestionarios de este simulador</h2><div class="mats" id="simMats"></div></div>
+      <div class="card"><h2>Historial del simulador</h2><ul class="hist" id="simHist"></ul></div>
+    </div>
+  </div></main>
+
   <!-- MATERIAL -->
   <main id="vMat" class="hidden"><div class="wrap" style="padding-top:18px;padding-bottom:60px">
     <button class="back" id="matBack">← Volver al panel</button>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin:8px 0 20px">
-      <div><h1 id="matTitle"></h1><p class="muted" id="matMeta" style="margin-top:8px"></p></div>
+      <div><h1 id="matTitle"></h1><p class="muted" id="matMeta" style="margin-top:8px"></p>
+        <div class="matSimRow" id="matSimRow"><label for="matSim">Simulador</label><select id="matSim"></select></div></div>
       <button class="btn danger sm" id="matDel">Eliminar material</button>
     </div>
     <div class="grid2" style="padding-top:0">
@@ -356,7 +397,7 @@ textarea{min-height:110px;resize:vertical}
         <h2>Banco de preguntas</h2>
         <p class="muted small" style="margin-top:6px" id="bankInfo"></p>
         <div class="typeRow" id="bankTypes"></div>
-        <div class="genBox">
+        <div class="genBox" id="genBox">
           <label>Generar más preguntas con IA</label>
           <div class="seg" id="gN"></div>
           <input id="cFocus" type="text" placeholder="Enfoque opcional: ej. plazos y excepciones del capítulo 3" style="margin-top:10px">
@@ -465,6 +506,15 @@ textarea{min-height:110px;resize:vertical}
   <div class="mhead"><h2 id="bankT">Banco de preguntas</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
   <input id="bankSearch" type="text" placeholder="Buscar en el banco…">
   <div id="bankList" class="bankList"></div>
+</div></div>
+
+<!-- crear / editar simulador -->
+<div class="overlay hidden" id="simModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="smT">
+  <div class="mhead"><h2 id="smT">Crear simulador</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+  <div class="field"><label for="smName">Nombre del simulador</label><input id="smName" type="text" maxlength="120" placeholder="Ej. Derecho de Obligaciones · Certificación PMP"></div>
+  <div class="field"><label for="smDesc">Descripción (opcional)</label><textarea id="smDesc" maxlength="500" style="min-height:80px" placeholder="Ej. Preparación para el examen final del curso"></textarea></div>
+  <div class="err" id="smErr"></div>
+  <div class="mfoot"><button class="btn ghost" data-close>Cancelar</button><button class="btn" id="smSave">Crear simulador</button></div>
 </div></div>
 
 <!-- corregir pregunta -->
@@ -1227,12 +1277,17 @@ window.Backend = (() => {
     async logout() { tok = null; ls.del('sim_token'); },
     async current() { if (!tok) return null; try { return (await call('/api/me')).user; } catch (e) { return null; } },
     listMaterials: () => call('/api/materials'),
-    async createMaterial({ title, files, text }, onStep) {
+    listSims: () => call('/api/sims'),
+    createSim: d => call('/api/sims', { json: d }),
+    updateSim: (id, d) => call('/api/sims/' + encodeURIComponent(id), { json: d }),
+    deleteSim: id => call('/api/sims/' + encodeURIComponent(id), { method: 'DELETE' }),
+    updateMaterialMeta: (id, d) => call('/api/materials/' + encodeURIComponent(id) + '/meta', { json: d }),
+    async createMaterial({ title, files, text, sim }, onStep) {
       const { text: all, names } = await Extract.buildMaterial({ files, text }, { ocr, transcribe: info.media ? transcribe : null }, onStep);
       if (all.length > 5000000) throw new Error('El material supera 5 millones de caracteres. Divídelo en varios materiales.');
       const PART = 900000, parts = Math.ceil(all.length / PART);
       onStep(92, 'Guardando material…');
-      let m = await call('/api/materials', { json: { title, text: all.slice(0, PART), total: all.length, files: names } });
+      let m = await call('/api/materials', { json: { title, text: all.slice(0, PART), total: all.length, files: names, sim: sim || null } });
       for (let k = 1; k < parts; k++) {
         onStep(92 + k / parts * 7, `Guardando material… parte ${k + 1} de ${parts}`);
         m = await call('/api/materials/' + encodeURIComponent(m.id) + '/append', { json: { text: all.slice(k * PART, (k + 1) * PART) } });
@@ -1251,7 +1306,7 @@ window.Backend = (() => {
       }
       return { from, material: m, names };
     },
-    createEmpty: title => call('/api/materials', { json: { title, text: '', total: 0, empty: true, files: [] } }),
+    createEmpty: (title, sim) => call('/api/materials', { json: { title, text: '', total: 0, empty: true, files: [], sim: sim || null } }),
     async importQuestions(id, list) { return call('/api/materials/' + encodeURIComponent(id) + '/import', { json: { questions: list } }); },
     deleteQuestion: (id, qid) => call('/api/materials/' + encodeURIComponent(id) + '/questions/' + encodeURIComponent(qid), { method: 'DELETE' }),
     updateQuestion: (id, q) => call('/api/materials/' + encodeURIComponent(id) + '/questions/' + encodeURIComponent(q.id), { json: q }).then(r => r.question),
@@ -1298,7 +1353,7 @@ const S = { user:null, mats:[], atts:[], mat:null, bank:[], files:[], cfg:{n:20,
 })();
 
 /* ---------- utilidades ---------- */
-function show(id){ for (const v of ['vHome','vMat','vExam','vRes']) $('#'+v).classList.toggle('hidden', v!==id); $('#topbar').classList.toggle('hidden', id==='vExam'); window.scrollTo(0,0); }
+function show(id){ for (const v of ['vHome','vSim','vMat','vExam','vRes']) $('#'+v).classList.toggle('hidden', v!==id); $('#topbar').classList.toggle('hidden', id==='vExam'); window.scrollTo(0,0); }
 function ask(t,p,yes='Aceptar',no='Cancelar',link=''){ return new Promise(res=>{ $('#dlgT').textContent=t; $('#dlgLink').classList.toggle('hidden',!link); if(link) $('#dlgLink').href=link; $('#dlgP').textContent=p; $('#dlgYes').textContent=yes; $('#dlgNo').textContent=no; $('#dlgNo').classList.toggle('hidden',!no); $('#dlg').classList.remove('hidden');
   const done=v=>{ $('#dlg').classList.add('hidden'); $('#dlgYes').onclick=$('#dlgNo').onclick=null; res(v); }; $('#dlgYes').onclick=()=>done(true); $('#dlgNo').onclick=()=>done(false); }); }
 function busy(on,t,pct,log){ $('#busy').classList.toggle('hidden',!on); if(t) $('#busyT').textContent=t; if(pct!=null) $('#busyBar').style.width=Math.max(4,Math.min(100,pct))+'%'; if(log!=null) $('#busyLog').textContent=log; }
@@ -1334,18 +1389,27 @@ async function enter(){
   show('vHome'); await refresh(); await resumeIfAny();
 }
 async function refresh(){
-  try { [S.mats,S.atts] = await Promise.all([Backend.listMaterials(), Backend.listAttempts()]); }
-  catch(x){ S.mats=S.mats||[]; S.atts=S.atts||[]; }
+  try { [S.mats,S.atts,S.sims] = await Promise.all([Backend.listMaterials(), Backend.listAttempts(), Backend.listSims().catch(()=>[])]); }
+  catch(x){ S.mats=S.mats||[]; S.atts=S.atts||[]; S.sims=S.sims||[]; }
   renderHome();
 }
 function renderHome(){
   const a=S.atts; $('#sAtt').textContent=a.length;
   $('#sAvg').textContent=a.length?(a.reduce((s,x)=>s+x.nota,0)/a.length).toFixed(1):'–';
   $('#sBest').textContent=a.length?Math.max(...a.map(x=>x.nota)).toFixed(1):'–';
-  $('#mats').innerHTML = S.mats.length ? S.mats.map(m=>`<div class="mat" data-id="${esc(m.id)}" tabindex="0" role="button"><div class="ic">${esc((m.title||'M').slice(0,2).toUpperCase())}</div><div><h3>${esc(m.title)}</h3><p class="muted small">${esc(m.qcount||0)} preguntas en banco · ${esc(kb(m.chars||0))} caracteres</p></div><span class="pill">Abrir</span></div>`).join('')
-    : `<div class="empty">Aún no tienes materiales. Sube tu primer archivo a la izquierda.</div>`;
+  const simIds=new Set(S.sims.map(x=>x.id));
+  const loose=S.mats.filter(m=>!m.sim||!simIds.has(m.sim));
+  $('#mats').innerHTML = loose.length ? loose.map(matCard).join('') : `<div class="empty">${S.mats.length?'Todos tus cuestionarios están dentro de un simulador.':'Aún no tienes cuestionarios. Crea un simulador o sube tu primer archivo.'}</div>`;
+  $('#sims').innerHTML = S.sims.length ? S.sims.map(sm=>{ const ms=S.mats.filter(m=>m.sim===sm.id), q=ms.reduce((t,m)=>t+(m.qcount||0),0), at=simAtts(sm);
+    return `<button class="simCard" data-sim="${esc(sm.id)}"><span class="st">${esc(sm.title)}</span><span class="sb"><span class="sd">${esc(sm.descr||'Sin descripción')}</span><span class="sn"><span class="pill">${esc(ms.length)} cuestionario(s)</span><span class="pill">${esc(q)} preguntas</span>${at.length?`<span class="pill">Mejor ${esc(Math.max(...at.map(x=>x.nota)).toFixed(1))}</span>`:''}</span></span></button>`; }).join('')
+    : `<div class="empty" style="grid-column:1/-1">Todavía no tienes simuladores. Crea uno por cada curso, examen o certificación que prepares.</div>`;
+  const cur=$('#mSim').value;
+  $('#mSim').innerHTML=`<option value="">— Ninguno (cuestionario suelto) —</option>`+S.sims.map(sm=>`<option value="${esc(sm.id)}">${esc(sm.title)}</option>`).join('');
+  if(cur && simIds.has(cur)) $('#mSim').value=cur;
   $('#hist').innerHTML = histHTML(a.slice(0,6));
 }
+function matCard(m){ return `<div class="mat" data-id="${esc(m.id)}" tabindex="0" role="button"><div class="ic">${esc((m.title||'M').slice(0,2).toUpperCase())}</div><div><h3>${esc(m.title)}</h3><p class="muted small">${esc(m.qcount||0)} preguntas en banco${m.chars?` · ${esc(kb(m.chars))} caracteres`:' · importado'}</p></div><span class="pill">Abrir</span></div>`; }
+function simAtts(sm){ const ids=new Set([sm.id].concat(S.mats.filter(m=>m.sim===sm.id).map(m=>m.id))); return S.atts.filter(a=>ids.has(a.mat)); }
 function histHTML(list){ return list.length ? list.map(x=>`<li><div class="n" style="color:${x.nota>=14?'var(--ok)':x.nota>=11?'var(--blue)':'var(--bad)'}">${esc(x.nota.toFixed(1))}</div><div><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</b><span class="muted small">${esc(fmtDate(x.date))} · ${esc(x.ok)}/${esc(x.total)} correctas · ${esc(x.mode==='estudio'?'Corrección inmediata':'Examen')} · ${esc(fmtDur(x.secs))}</span></div></li>`).join('') : `<li class="empty" style="display:block">Sin intentos todavía.</li>`; }
 $('#mats').onclick=e=>{ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id); };
 $('#mats').onkeydown=e=>{ if(e.key==='Enter'){ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id);} };
@@ -1363,21 +1427,26 @@ function renderFiles(){ $('#fileList').innerHTML=S.files.map((f,i)=>`<li><span>$
 $('#fileList').onclick=e=>{ const b=e.target.closest('button'); if(b){ S.files.splice(+b.dataset.i,1); renderFiles(); } };
 $('#mCreate').onclick=async()=>{
   $('#mErr').textContent='';
-  const title=$('#mTitle').value.trim()||'Material sin título', text=$('#mText').value.trim();
+  const title=$('#mTitle').value.trim()||'Cuestionario sin título', text=$('#mText').value.trim();
   if(!S.files.length && text.length<200) return $('#mErr').textContent='Sube al menos un archivo o pega un texto de más de 200 caracteres.';
   busy(true,'Procesando material',5,'Leyendo archivos…');
   try{
-    const m = await Backend.createMaterial({title, files:S.files, text}, (p,msg)=>busy(true,null,p,msg));
+    const m = await Backend.createMaterial({title, files:S.files, text, sim:$('#mSim').value||null}, (p,msg)=>busy(true,null,p,msg));
     S.files=[]; renderFiles(); $('#mTitle').value=''; $('#mText').value='';
     busy(false); await refresh(); await openMat(m.id);
-    if((m.qcount||0)===0){ const go=await ask('Material listo','Se extrajeron '+kb(m.chars)+' caracteres. ¿Generamos ahora un banco de 40 preguntas de nivel extremo? Cada simulacro tomará 20 al azar.','Generar 40 preguntas','Más tarde'); if(go) await genQuestions(40); }
+    if((m.qcount||0)===0){ const go=await ask('Cuestionario listo','Se extrajeron '+kb(m.chars)+' caracteres. ¿Generamos ahora un banco de 40 preguntas de nivel extremo? Cada simulacro tomará 20 al azar.','Generar 40 preguntas','Más tarde'); if(go) await genQuestions(40); }
   }catch(x){ busy(false); $('#mErr').textContent=x.message||'No se pudo procesar el material.'; }
 };
 
 /* ---------- material ---------- */
+function setMatMode(general){
+  ['#genBox','#addMat','#impQ','#matDel','#matSimRow'].forEach(sel=>$(sel).classList.toggle('hidden',general));
+  $('#matBack').textContent = S.mat&&S.mat.sim ? '← Volver al simulador' : '← Volver al panel';
+}
+function fillMatSim(){ $('#matSim').innerHTML=`<option value="">— Ninguno (suelto) —</option>`+S.sims.map(sm=>`<option value="${esc(sm.id)}">${esc(sm.title)}</option>`).join(''); $('#matSim').value=S.mat.sim||''; }
 async function openMat(id){
   S.mat=S.mats.find(m=>m.id===id); if(!S.mat) return;
-  show('vMat'); $('#matTitle').textContent=S.mat.title;
+  show('vMat'); $('#matTitle').textContent=S.mat.title; setMatMode(false); fillMatSim();
   $('#matMeta').textContent=`${(S.mat.files||[]).length} archivo(s) · ${kb(S.mat.chars||0)} caracteres · creado el ${fmtDate(S.mat.createdAt)}`;
   S.bank=[]; renderBank(); $('#bankInfo').textContent='Cargando banco…';
   try{ S.bank=await Backend.getBank(id); }catch(x){ S.bank=[]; }
@@ -1411,7 +1480,7 @@ function renderCfg(){
   seg($('#gN'),[[10,'10'],[20,'20'],[40,'40'],[60,'60']],S.genN,v=>S.genN=+v);
   $('#cInst').checked=c.inst; $('#cInst').onchange=()=>c.inst=$('#cInst').checked;
 }
-$('#matBack').onclick=()=>{ show('vHome'); refresh(); };
+$('#matBack').onclick=()=>{ if(S.mat&&S.mat.sim&&S.sims.some(x=>x.id===S.mat.sim)){ refresh().then(()=>openSim(S.mat.sim)); } else { show('vHome'); refresh(); } };
 $('#matDel').onclick=async()=>{ if(!await ask('Eliminar material','Se borrarán el material y su banco de preguntas. Tu historial de notas se conserva.','Eliminar')) return;
   busy(true,'Eliminando',50,''); try{ await Backend.deleteMaterial(S.mat.id); }catch(x){} busy(false); show('vHome'); refresh(); };
 $('#genMore').onclick=()=>genQuestions(S.genN);
@@ -1430,7 +1499,7 @@ async function genQuestions(n,opts){
 /* ---------- ventanas (modales) ---------- */
 function openM(id){ $('#'+id).classList.remove('hidden'); const f=$('#'+id).querySelector('input:not([type=file]):not(.hidden),button'); setTimeout(()=>f&&f.focus(),30); }
 function closeM(id){ $('#'+id).classList.add('hidden'); }
-const MODALS=['addModal','impModal','bankModal','appModal','editModal'];
+const MODALS=['addModal','impModal','bankModal','appModal','editModal','simModal'];
 MODALS.forEach(id=>{ const el=$('#'+id); el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('[data-close]')) closeM(id); }); });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!$('#dlg').classList.contains('hidden')||!$('#busy').classList.contains('hidden')) return; const open=MODALS.find(id=>!$('#'+id).classList.contains('hidden')); if(open) closeM(open); });
 function makeDrop(drop,input,list,arr,onChange){
@@ -1464,10 +1533,12 @@ $('#addGo').onclick=async()=>{
 const impFilesArr=[]; let impTarget=null, impCands=[], impLoose='';
 const impDZ=makeDrop($('#impDrop'),$('#impIn'),$('#impList'),impFilesArr,()=>impStage('read'));
 function impStage(st){ $('#impRead').classList.toggle('hidden',st!=='read'); $('#impGo').classList.toggle('hidden',st!=='go'); if(st==='read'){ $('#impRes').classList.add('hidden'); $('#impAI').classList.add('hidden'); } }
-function openImport(target){
+let impSim=null;
+function openImport(target, sim){
+  impSim = sim || null;
   impTarget=target; impCands=[]; impLoose=''; impFixed=[]; impProblems=[]; impCandsValid=[];
   const T=(window.SIM_TEMPLATES||((window.SIM_API||'')+'/plantillas/')); $('#tplX').href=T+'plantilla-cuestionario.xlsx'; $('#tplW').href=T+'plantilla-cuestionario.docx'; impDZ.reset(); $('#impText').value=''; $('#impErr').textContent=''; $('#impTitle').value='';
-  $('#impTitleF').classList.toggle('hidden',!!target); $('#impT').textContent=target?'Importar al banco «'+target.title+'»':'Importar cuestionario como banco nuevo';
+  $('#impTitleF').classList.toggle('hidden',!!target); $('#impT').textContent=target?'Importar al banco «'+target.title+'»':(sim?'Importar cuestionario al simulador':'Importar cuestionario nuevo');
   impStage('read'); openM('impModal');
 }
 $('#impText').addEventListener('input',()=>impStage('read'));
@@ -1509,7 +1580,7 @@ $('#impGo').onclick=async()=>{
   try{
     busy(true,'Agregando preguntas',40,'');
     let target=impTarget;
-    if(!target){ const title=$('#impTitle').value.trim()||'Cuestionario importado'; target=await Backend.createEmpty(title); }
+    if(!target){ const title=$('#impTitle').value.trim()||'Cuestionario importado'; target=await Backend.createEmpty(title, impSim); }
     const r=await Backend.importQuestions(target.id, impCandsValid.concat(impFixed));
     busy(false); closeM('impModal'); await refresh();
     await openMat(target.id);
@@ -1542,11 +1613,11 @@ $('#edSave').onclick=async()=>{
   finally{ $('#edSave').disabled=false; }
 };
 $('#edDel').onclick=async()=>{ if(!edCtx.onDelete) return; if(!await ask('Eliminar pregunta','Se quitará del banco de forma permanente.','Eliminar')) return; try{ await edCtx.onDelete(); closeM('editModal'); }catch(x){ $('#edErr').textContent=x.message||'No se pudo eliminar.'; } };
-async function saveBankQ(q){ const saved=await Backend.updateQuestion(S.mat.id,q); S.bank=S.bank.map(x=>x.id===saved.id?saved:x); renderBank(); return saved; }
+async function saveBankQ(q){ const mid=q._mat||S.mat.id; const clean=Object.assign({},q); delete clean._mat; const saved=Object.assign(await Backend.updateQuestion(mid,clean), q._mat?{_mat:q._mat}:{}); S.bank=S.bank.map(x=>x.id===saved.id?saved:x); renderBank(); return saved; }
 function editBankQ(id,after){
   const q=S.bank.find(x=>x.id===id); if(!q){ ask('No disponible','Esta pregunta ya no está en el banco.','Entendido',''); return; }
   openEditor(q,{ onSave: async nq=>{ const saved=await saveBankQ(nq); after&&after(saved); },
-    onDelete: async()=>{ await Backend.deleteQuestion(S.mat.id,id); S.bank=S.bank.filter(x=>x.id!==id); S.mat.qcount=S.bank.length; renderBank(); after&&after(null); } });
+    onDelete: async()=>{ await Backend.deleteQuestion(q._mat||S.mat.id,id); S.bank=S.bank.filter(x=>x.id!==id); S.mat.qcount=S.bank.length; renderBank(); after&&after(null); } });
 }
 
 /* ---------- ver y depurar el banco ---------- */
@@ -1561,7 +1632,7 @@ $('#bankSearch').oninput=drawBank;
 $('#bankList').onclick=async e=>{ const ed=e.target.closest('[data-edit]'); if(ed){ editBankQ(ed.dataset.edit,()=>drawBank()); return; }
   const b=e.target.closest('[data-del]'); if(!b) return; const id=b.dataset.del;
   if(!await ask('Eliminar pregunta','Se quitará del banco de forma permanente.','Eliminar')) return;
-  try{ await Backend.deleteQuestion(S.mat.id,id); S.bank=S.bank.filter(q=>q.id!==id); S.mat.qcount=S.bank.length; drawBank(); renderBank(); }catch(x){ await ask('No se pudo eliminar',x.message||'','Entendido',''); } };
+  const dq=S.bank.find(q=>q.id===id); try{ await Backend.deleteQuestion((dq&&dq._mat)||S.mat.id,id); S.bank=S.bank.filter(q=>q.id!==id); S.mat.qcount=S.bank.length; drawBank(); renderBank(); }catch(x){ await ask('No se pudo eliminar',x.message||'','Entendido',''); } };
 
 /* ---------- apariencia: claro / oscuro / sistema + color ---------- */
 const root=document.documentElement, viewerTheme=root.getAttribute('data-theme');
@@ -1584,6 +1655,53 @@ $('#acSeg').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b) return; pr
 $('#appBtn').onclick=openApp; $('#appBtn2').onclick=openApp;
 applyTheme();
 
+/* ---------- simuladores (proyectos por tema) ---------- */
+let smEditing=null;
+function openSimModal(sm){ smEditing=sm||null; $('#smT').textContent=sm?'Editar simulador':'Crear simulador'; $('#smSave').textContent=sm?'Guardar cambios':'Crear simulador';
+  $('#smName').value=sm?sm.title:''; $('#smDesc').value=sm?(sm.descr||''):''; $('#smErr').textContent=''; openM('simModal'); }
+$('#simCreate').onclick=()=>openSimModal(null);
+$('#smSave').onclick=async()=>{
+  const d={ title:$('#smName').value.trim(), descr:$('#smDesc').value.trim() }; if(!d.title){ $('#smErr').textContent='Escribe el nombre del simulador.'; return; }
+  $('#smSave').disabled=true;
+  try{ const sm = smEditing ? await Backend.updateSim(smEditing.id,d) : await Backend.createSim(d); closeM('simModal'); await refresh(); openSim(sm.id); }
+  catch(x){ $('#smErr').textContent=x.message||'No se pudo guardar.'; } finally{ $('#smSave').disabled=false; }
+};
+$('#sims').onclick=e=>{ const c=e.target.closest('[data-sim]'); if(c) openSim(c.dataset.sim); };
+function openSim(id){ S.sim=S.sims.find(x=>x.id===id); if(!S.sim){ show('vHome'); return; } show('vSim'); renderSim(); }
+function renderSim(){
+  const sm=S.sim, ms=S.mats.filter(m=>m.sim===sm.id), q=ms.reduce((t,m)=>t+(m.qcount||0),0), at=simAtts(sm);
+  $('#simTitle').textContent=sm.title; $('#simDesc').textContent=sm.descr||'';
+  $('#ssMats').textContent=ms.length; $('#ssQ').textContent=q;
+  $('#ssAvg').textContent=at.length?(at.reduce((t,x)=>t+x.nota,0)/at.length).toFixed(1):'–'; $('#ssBest').textContent=at.length?Math.max(...at.map(x=>x.nota)).toFixed(1):'–';
+  $('#simMats').innerHTML = ms.length ? ms.map(matCard).join('') : '<div class="empty">Este simulador aún no tiene cuestionarios. Crea uno con IA o importa uno ya hecho.</div>';
+  $('#simHist').innerHTML = histHTML(at.slice(0,10));
+  $('#simExam').disabled = !q; $('#simExam').title = q ? '' : 'Agrega cuestionarios con preguntas primero';
+}
+$('#simMats').onclick=e=>{ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id); };
+$('#simMats').onkeydown=e=>{ if(e.key==='Enter'){ const m=e.target.closest('.mat'); if(m) openMat(m.dataset.id);} };
+$('#simBack').onclick=()=>{ show('vHome'); refresh(); };
+$('#simEdit').onclick=()=>openSimModal(S.sim);
+$('#simDel').onclick=async()=>{ if(!await ask('Eliminar simulador',`Se eliminará «${S.sim.title}». Sus cuestionarios NO se borran: pasarán a "Cuestionarios sueltos".`,'Eliminar')) return;
+  busy(true,'Eliminando',50,''); try{ await Backend.deleteSim(S.sim.id); }catch(x){} busy(false); S.sim=null; show('vHome'); refresh(); };
+$('#simNew').onclick=()=>{ show('vHome'); $('#mSim').value=S.sim.id; const c=$('#uploadCard'); c.scrollIntoView({behavior:'smooth',block:'start'}); c.classList.add('pulse'); setTimeout(()=>c.classList.remove('pulse'),1600); setTimeout(()=>$('#mTitle').focus(),400); };
+$('#simImport').onclick=()=>openImport(null, S.sim.id);
+// simulacro general: une los bancos de todos los cuestionarios del simulador
+async function loadSimGeneral(sm){
+  const ms=S.mats.filter(m=>m.sim===sm.id);
+  const banks=await Promise.all(ms.map(m=>Backend.getBank(m.id).then(b=>b.map(q=>Object.assign({},q,{_mat:m.id}))).catch(()=>[])));
+  S.mat={ id:sm.id, title:sm.title+' — simulacro general', sim:sm.id, general:true, chars:0, files:[], createdAt:sm.createdAt, qcount:0 };
+  S.bank=[].concat(...banks); S.mat.qcount=S.bank.length; return ms.length;
+}
+$('#simExam').onclick=async()=>{
+  const sm=S.sim; busy(true,'Preparando simulacro general',30,'Reuniendo las preguntas de todos los cuestionarios…');
+  const n=await loadSimGeneral(sm); busy(false);
+  show('vMat'); setMatMode(true); $('#matTitle').textContent=sm.title; $('#matMeta').textContent=`Simulacro general · ${S.bank.length} preguntas de ${n} cuestionario(s)`;
+  S.cfg.n=20; renderBank();
+};
+$('#matSim').onchange=async()=>{ const v=$('#matSim').value||null;
+  try{ const m=await Backend.updateMaterialMeta(S.mat.id,{sim:v}); S.mat.sim=v; const i=S.mats.findIndex(x=>x.id===S.mat.id); if(i>=0) S.mats[i].sim=v; setMatMode(false); }
+  catch(x){ fillMatSim(); await ask('No se pudo mover',x.message||'','Entendido',''); } };
+
 /* ---------- guardado del simulacro en curso ---------- */
 const exKey=()=>'sim_exam_'+(S.user&&S.user.id);
 function saveExam(){ const e=S.ex; if(!e||e.done) return; try{ localStorage.setItem(exKey(),JSON.stringify({ items:e.items, ans:e.ans, flag:[...e.flag], locked:[...e.locked], i:e.i, mode:e.mode, pen:e.pen, limit:e.limit, elapsed:(Date.now()-e.t0)/1000, mat:S.mat.id, title:S.mat.title, at:Date.now() })); }catch(x){} }
@@ -1591,13 +1709,13 @@ function clearSaved(){ try{ localStorage.removeItem(exKey()); }catch(x){} }
 async function resumeIfAny(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(exKey())||'null'); }catch(x){}
   if(!d||!d.items||Date.now()-d.at>3*86400e3){ clearSaved(); return; }
-  const m=S.mats.find(x=>x.id===d.mat); if(!m){ clearSaved(); return; }
+  const m=S.mats.find(x=>x.id===d.mat), gsim=!m && S.sims.find(x=>x.id===d.mat); if(!m && !gsim){ clearSaved(); return; }
   const left=d.limit? Math.max(0,d.limit-d.elapsed):null;
   const ok=await ask('Simulacro sin terminar',`Tienes un simulacro de «${d.title}» con ${d.ans.filter(x=>x!=null).length} de ${d.items.length} respuestas${left!=null?` y ${fmtDur(left)} restantes`:''}. ¿Quieres continuarlo?`,'Continuar','Descartar');
   if(!ok){ clearSaved(); return; }
-  S.mat=m; try{ S.bank=await Backend.getBank(m.id); }catch(x){ S.bank=[]; }
+  if(gsim){ S.sim=gsim; await loadSimGeneral(gsim); } else { S.mat=m; try{ S.bank=await Backend.getBank(m.id); }catch(x){ S.bank=[]; } }
   S.ex={ items:d.items, ans:d.ans, flag:new Set(d.flag), locked:new Set(d.locked), i:d.i||0, mode:d.mode, pen:d.pen, limit:d.limit, t0:Date.now()-d.elapsed*1000, done:false };
-  $('#exTitle').textContent=m.title; show('vExam'); renderQ(); tick(); clearInterval(S.timer); S.timer=setInterval(tick,1000);
+  $('#exTitle').textContent=S.mat.title; show('vExam'); renderQ(); tick(); clearInterval(S.timer); S.timer=setInterval(tick,1000);
 }
 
 /* ---------- simulacro ---------- */
@@ -1706,7 +1824,9 @@ $('#installBtn').onclick=doInstall; $('#installBtn2').onclick=doInstall;
     { const open=MODALS.find(id=>!$('#'+id).classList.contains('hidden')); if(open){ closeM(open); return; } }
     if(!$('#busy').classList.contains('hidden')) return;
     if(!$('#vExam').classList.contains('hidden')){ if(await ask('Salir del simulacro','Tu avance queda guardado y podrás continuarlo al volver a entrar.','Salir','Seguir')){ saveExam(); clearInterval(S.timer); S.ex=null; show('vMat'); renderBank(); } return; }
-    if(!$('#vMat').classList.contains('hidden')||!$('#vRes').classList.contains('hidden')){ show('vHome'); refresh(); return; }
+    if(!$('#vRes').classList.contains('hidden')){ show('vMat'); renderBank(); return; }
+    if(!$('#vMat').classList.contains('hidden')){ if(S.mat&&S.mat.general){ show('vSim'); renderSim(); } else $('#matBack').click(); return; }
+    if(!$('#vSim').classList.contains('hidden')){ show('vHome'); refresh(); return; }
     App.exitApp&&App.exitApp();
   });
 })();

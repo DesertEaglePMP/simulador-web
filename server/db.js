@@ -9,8 +9,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, material_id TEXT, data TEXT, created BIGINT)`,
   `CREATE INDEX IF NOT EXISTS q_mat ON questions(material_id)`,
   `CREATE INDEX IF NOT EXISTS a_user ON attempts(user_id)`,
-  `CREATE INDEX IF NOT EXISTS m_user ON materials(user_id)`
+  `CREATE INDEX IF NOT EXISTS m_user ON materials(user_id)`,
+  `CREATE TABLE IF NOT EXISTS sims(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT, descr TEXT, created BIGINT)`,
+  `CREATE INDEX IF NOT EXISTS s_user ON sims(user_id)`
 ];
+// columnas agregadas en versiones nuevas (se ignoran si ya existen)
+const MIGRATIONS = [`ALTER TABLE materials ADD COLUMN sim TEXT`];
 
 let impl = null, ready = null;
 const usingPg = () => !!process.env.DATABASE_URL;
@@ -41,6 +45,7 @@ function init() {
       };
     }
     for (const s of SCHEMA) await impl.run(s);
+    for (const m of MIGRATIONS) { try { await impl.run(m); } catch (e) { /* ya existe */ } }
   })();
   ready.catch(() => { ready = null; });
   return ready;
